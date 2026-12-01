@@ -1,6 +1,6 @@
 const backgroundEngines=['qlib','tradingagents','lean'];
 'use strict';
-const state={feed:{tickers:{}},ticker:null,selectedTicker:null,liveTickers:{},busy:false,lastAttempt:0,tab:'overview',tf:'1D',bars:60,overlay:true,config:{},research:null,frameworks:null,archives:{},engines:{},tickets:{},enginePending:{},paths:{},privateOptions:{},privateQuotes:{},privateError:{},privatePending:{},request:0};
+const state={feed:{tickers:{}},ticker:null,selectedTicker:null,liveTickers:{},busy:false,lastAttempt:0,tab:'overview',tf:'1D',bars:60,overlay:true,config:{},research:null,frameworks:null,archives:{},engines:{},tickets:{},enginePending:{},paths:{},privateOptions:{},privateQuotes:{},privateError:{},privatePending:{},advanced:{},advancedPending:{},advancedError:{},request:0};
 const el=id=>document.getElementById(id),esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>typeof v==='number'&&Number.isFinite(v);
 const val=(v,d=2)=>num(v)?v.toLocaleString('en-CA',{maximumFractionDigits:d}):'Unavailable';
@@ -84,6 +84,7 @@ function render(){const x=activeRecord();if(!x)return;
  if(!x.truth)out+='<div class="notice warn">Evidence report unavailable; source quality and predicted outcomes are not independently verified. No execution signal is established.</div>';
  if(state.tab==='overview'){
   out+=timeframeCards(x);
+  out+=advancedView(x,m);
   out+=unifiedView(x,m);
   out+=card('Daily price history',candles(t.candles?.['1D']||[],[],d.timeframes?.['1D'])+'<p class="hint">Completed daily candles. Open Technicals to compare intraday charts and calculated price levels.</p>');
   const summary=d.bias==='DOWN'?'The observed trend is weak. A lower price alone does not confirm a bottom. Wait for a closed-bar reversal and reassess the risk.':d.bias==='UP'?'The observed trend is upward. That does not establish a profitable entry. Check support, confirmation, and data age before considering a setup.':'The timeframes do not provide a clear direction. Wait for a more consistent trend or a confirmed reversal.';
@@ -118,6 +119,7 @@ function render(){const x=activeRecord();if(!x)return;
  if(state.tab==='institutional')out+=privateOptionsView(x);
  if(state.tab==='catalysts')out+=card('News & catalysts — unavailable','<p>No publication-dated news or filing feed is connected. Earnings, offerings, customer contracts, and macro releases have not been checked by this analysis.</p><p class="hint">This missing context can materially change the technical interpretation. There are no invented headlines or impact scores.</p>');
  if(state.tab==='forecast'){
+  out+=advancedView(x,m);
   out+=unifiedView(x,m);
   out+=planCard(d,m);
   out+=card('Where price could go next',Object.entries(d.scenarios||{}).map(([name,text])=>'<h3>'+esc(name.toUpperCase())+'</h3><p>'+esc(text)+'</p>').join(''));
@@ -138,10 +140,79 @@ function render(){const x=activeRecord();if(!x)return;
  }
  if(state.tab==='watchlist')out+=card('Published coverage & alert status',line('Published symbols',Object.keys(state.feed.tickers).join(', '))+line('Backend on demand',state.config.same_origin_api||state.config.api_url?'Configured — any supported ticker':'Not deployed / configured')+line('Alerts','Not enabled; no email or web notifications sent')+'<p>Current mode requests fresh analysis automatically while this page is visible. Published snapshots remain separate historical records.</p>');
  out+=card('Source limitations',(x.warnings||[]).map(w=>'<div class="reason">'+esc(w)+'</div>').join('')||'No additional provider warnings.');el('view').innerHTML=out;
+ if(el('run-advanced'))el('run-advanced').onclick=()=>loadAdvanced(x.ticker,x.advanced_input_version);
  if(el('run-options'))el('run-options').onclick=()=>loadPrivate('options',x.ticker);
  if(el('run-quotes'))el('run-quotes').onclick=()=>loadPrivate('quotes',x.ticker);
  if(el('run-paths'))el('run-paths').onclick=async()=>{const ticker=state.ticker;el('run-paths').disabled=true;try{state.paths[ticker]=await fetchJSON(apiBase()+'/api/paths?symbol='+encodeURIComponent(ticker));if(state.ticker===ticker)render()}catch(e){notify('Historical test unavailable: '+e.message,true);if(el('run-paths'))el('run-paths').disabled=false}};
  if(el('timeframe')){el('timeframe').onchange=e=>{state.tf=e.target.value;render()};el('barcount').onchange=e=>{state.bars=Number(e.target.value);render()};el('overlay').onchange=e=>{state.overlay=e.target.checked;render()};}
+}
+const advancedLedgerKey='kratos-chronos2-forward-v1';
+function readAdvancedLedger(){
+ try{const raw=JSON.parse(localStorage.getItem(advancedLedgerKey)||'[]');return Array.isArray(raw)?raw:[];}catch{return [];}
+}
+function writeAdvancedLedger(rows){try{localStorage.setItem(advancedLedgerKey,JSON.stringify(rows));return true;}catch{return false;}}
+function saveAdvancedIssues(x,r){
+ const now=Date.now(),first=Date.parse(r.first_target_open_utc),issued=Date.parse(r.calculated_at_utc);
+ if(!Number.isFinite(first)||!Number.isFinite(issued)||issued>now||now>=first||issued>=first||r.input_version!==x.advanced_input_version)return;
+ const rows=readAdvancedLedger();
+ for(const h of r.horizons||[]){
+  if(h.status!=='RESEARCH_GATE_PASS'||!num(h.model_price)||!Array.isArray(h.research_interval))continue;
+  const id=[x.ticker,r.version,r.model_revision,r.asof_session,h.horizon_sessions].join('|');
+  if(rows.length>=500||rows.some(z=>z.id===id))continue;
+  rows.push({id,ticker:x.ticker,version:r.version,origin:r.asof_session,target:h.target_session,
+   targetClose:h.target_close_utc,issued:r.calculated_at_utc,captured:new Date(now).toISOString(),
+   reference:r.reference_close,predicted:h.model_price,range:h.research_interval,outcome:null});
+ }
+ writeAdvancedLedger(rows);
+}
+function scoreAdvancedIssues(x){
+ const rows=readAdvancedLedger();const candles=x.technical?.candles?.['1D']||[];const now=Date.now();let changed=false;
+ for(const r of rows){
+  if(r.ticker!==x.ticker||r.outcome||!r.target||now<Date.parse(r.targetClose))continue;
+  const original=candles.find(c=>c.time?.slice(0,10)===r.origin),target=candles.find(c=>c.time?.slice(0,10)===r.target);
+  if(!num(original?.close)||!num(target?.close)||!num(r.reference)||r.reference<=0||Math.abs(original.close/r.reference-1)>1e-7||!Array.isArray(r.range)||!num(r.predicted))continue;
+  r.outcome={actual:target.close,observed_at:x.retrieved_at_utc,source:x.provider};changed=true;
+ }
+ if(changed)writeAdvancedLedger(rows);
+ return rows.filter(r=>r.ticker===x.ticker&&r.version==='KRATOS-CHRONOS2-1.0');
+}
+function advancedView(x,m){
+ if(el('archive-mode')?.checked)return '';
+ const candidate=state.advanced[x.ticker],r=candidate?.input_version===x.advanced_input_version?candidate:null,pending=state.advancedPending[x.ticker],error=state.advancedError[x.ticker];
+ const pct=v=>num(v)?val(v*100,2)+'%':'Unavailable';
+ let out='<p>Full Amazon Chronos-2 (120M) forecasts completed daily OHLC history and benchmarks the same origins against the KRATOS ridge model, historical mean and no-change. Only research-gated estimates appear. This is not a production trade model.</p>'+
+ (x.advanced_input_version?'<button id="run-advanced" class="btn" '+(pending?'disabled':'')+'>'+(pending?'Running Chronos-2…':r?'Recheck advanced model':'Run advanced AI forecast')+'</button>':'<p>At least 256 current completed daily bars and updated backend required.</p>')+
+ (error?'<p class="notice warn">'+esc(error)+'</p>':'')+
+ (candidate&&!r?'<p>Completed daily input changed. Previous advanced result hidden; rerun for this data version.</p>':'');
+ if(r){
+  out+=line('Model',r.model_id)+line('Reference session',r.asof_session)+line('Reference close',m(r.reference_close))+line('Source',r.provider)+line('Calculated',when(r.calculated_at_utc))+line('Next-open research window',Date.now()<Date.parse(r.first_target_open_utc)?'Not yet opened':'Already opened; next-open simulation is not a current execution plan');
+  out+=(r.horizons||[]).map(h=>{
+   const v=h.validation||{};
+   return '<div class="reason"><h3>'+esc(h.horizon_sessions)+' sessions · '+esc(h.status)+'</h3>'+line('Target session',h.target_session)+line('Calibration / evaluation',h.calibration_samples+' / '+h.evaluation_samples)+
+    line('Chronos / ridge / no-change MAE',[v.mae_log_return,v.ridge_mae,v.no_change_mae].map(pct).join(' / '))+
+    line('Chronos / ridge directional accuracy',pct(v.direction_accuracy)+' / '+pct(v.ridge_direction_accuracy))+
+    line('Empirical range coverage',pct(v.interval_coverage))+line('Simulated selected trades',v.selected_trades??'Unavailable')+
+    line('Net mean per origin / always-long',pct(v.net_mean_return_per_origin)+' / '+pct(v.always_long_net_mean_per_origin))+
+    line('Simulated maximum drawdown',pct(v.simulated_max_drawdown))+
+    (h.status==='RESEARCH_GATE_PASS'?line('Research median target',m(h.model_price))+line('Median return',pct(h.model_return))+line('Calibrated historical-residual range',(h.research_interval||[]).map(m).join(' – ')):'<p>'+esc((h.reasons||[]).join(' '))+'</p>')+'</div>';
+  }).join('');
+  out+='<p class="hint">'+esc((r.limitations||[]).join(' '))+'</p>';
+ }
+ const records=scoreAdvancedIssues(x),done=records.filter(z=>z.outcome&&num(z.outcome.actual)&&num(z.predicted)&&num(z.reference)&&z.reference>0);
+ out+=line('This browser: pre-open recorded / resolved forecasts',records.length+' / '+done.length)+line('Forward direction accuracy',done.length?pct(done.filter(z=>Math.sign(z.predicted-z.reference)===Math.sign(z.outcome.actual-z.reference)).length/done.length):'Not yet measured')+
+ '<p class="hint">Browser-only, capped at 500 issues across tickers; records created only before first target session opens, with no issue overwrite. Not a tamper-proof or global track record. No trade recommendations or brokerage execution.</p>';
+ return card('Advanced AI forecast · Chronos-2',out);
+}
+async function loadAdvanced(t,input){
+ if(state.advancedPending[t]||!input||el('archive-mode')?.checked)return;
+ state.advancedPending[t]=true;delete state.advancedError[t];render();
+ try{
+  const r=await fetchJSON(apiBase()+'/api/advanced-forecast?symbol='+encodeURIComponent(t),240000);
+  if(r.ticker!==t||r.input_version!==input||r.model_id!=='amazon/chronos-2'||r.inference_completed!==true)throw Error('Model identity or completed daily input mismatch. Run again after refreshing the ticker.');
+  state.advanced[t]=r;
+  const x=state.liveTickers[t];if(x?.advanced_input_version===input)saveAdvancedIssues(x,r);
+ }catch(e){state.advancedError[t]=e.message;}
+ finally{delete state.advancedPending[t];if(state.ticker===t)render();}
 }
 function unifiedView(x,m){
  const u=x.unified_forecast;

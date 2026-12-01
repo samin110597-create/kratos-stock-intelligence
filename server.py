@@ -18,7 +18,7 @@ from scripts.publish_snapshot import pack, audit_summary
 app=FastAPI(title='KRATOS Research API',version='0.3.0',docs_url='/api/docs',redoc_url=None)
 origins=[x.strip() for x in os.getenv('KRATOS_ALLOWED_ORIGINS','https://samin110597-create.github.io').split(',') if x.strip()]
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET'],allow_headers=['Content-Type','Authorization'])
-lock=Lock();requests=OrderedDict();workers=BoundedSemaphore(2);engine_workers=BoundedSemaphore(2);private_workers=BoundedSemaphore(1)
+lock=Lock();requests=OrderedDict();workers=BoundedSemaphore(2);engine_workers=BoundedSemaphore(2);private_workers=BoundedSemaphore(1);advanced_workers=BoundedSemaphore(1);advanced_cache=OrderedDict()
 
 def throttle(request):
     # Do not trust attacker-controlled X-Forwarded-For. Configure trusted proxies at deployment.
@@ -108,10 +108,53 @@ def private_options(request:Request,symbol:str,source:str='yahoo',expiries:int=3
     except Exception:raise HTTPException(503,'Options data unavailable or unsupported; no exposure calculated') from None
     finally:private_workers.release()
 
+@app.get('/api/advanced-forecast')
+def advanced_analysis(request:Request,symbol:str):
+    throttle(request)
+    if not public_analysis_enabled():personal_access(request)
+    try:ticker=valid_symbol(symbol);calendar_name(ticker)
+    except ValueError as exc:raise HTTPException(422,str(exc)) from None
+    if not advanced_workers.acquire(blocking=False):
+        raise HTTPException(503,'Advanced model worker busy; retry shortly',headers={'Retry-After':'30'})
+    try:
+        from kratos.advanced_forecast import forecast,daily_fingerprint,valid_frame,VERSION
+        from kratos.timeframe_report import expected_closes,actual_close
+        from kratos.calendar import schedule
+        from datetime import timedelta
+        result=analyze(ticker); frame=result.technical['daily']
+        now=datetime.now(timezone.utc)
+        if not valid_frame(frame):
+            raise HTTPException(409,'At least 256 valid completed daily candles required for Chronos-2')
+        if actual_close(frame,'1D',ticker)!=expected_closes(ticker,now)['1D']:
+            raise HTTPException(409,'Latest completed daily candle unavailable; advanced estimate withheld')
+        key=(ticker,VERSION,daily_fingerprint(frame))
+        if key in advanced_cache:
+            advanced_cache.move_to_end(key)
+            return advanced_cache[key]
+        payload=forecast(frame)
+        session=frame.index[-1].date()
+        sessions=schedule(ticker,session+timedelta(days=1),session+timedelta(days=60))
+        if len(sessions)<20:raise HTTPException(503,'Future exchange calendar unavailable')
+        first_open=sessions.iloc[0].market_open.isoformat()
+        for h in payload['horizons']:
+            row=sessions.iloc[h['horizon_sessions']-1]
+            h['target_session']=str(sessions.index[h['horizon_sessions']-1].date())
+            h['target_close_utc']=row.market_close.isoformat()
+        payload.update(ticker=ticker,provider=result.snapshot.provider,
+            retrieved_at_utc=result.snapshot.retrieved_at.isoformat(),
+            first_target_open_utc=first_open)
+        advanced_cache[key]=payload
+        while len(advanced_cache)>32:advanced_cache.popitem(last=False)
+        return payload
+    except HTTPException:raise
+    except Exception:
+        raise HTTPException(503,'Chronos-2 inference unavailable; no substitute model presented as Chronos') from None
+    finally:advanced_workers.release()
+
 @app.get('/api/health')
 def health():
     return {'status':'ok','version':'0.3.0','time_utc':datetime.now(timezone.utc).isoformat(),
-            'providers':ROUTER.health,'live_data_guarantee':False,'unified_forecast_version':'KRATOS-UNIFIED-1.0','private_options_available':True,
+            'providers':ROUTER.health,'live_data_guarantee':False,'unified_forecast_version':'KRATOS-UNIFIED-1.0','private_options_available':True,'advanced_forecast_version':'KRATOS-CHRONOS2-1.0',
             'source_revision':(Path(__file__).parent/'SOURCE_REVISION').read_text().strip() if (Path(__file__).parent/'SOURCE_REVISION').exists() else None,
             'forecast_recording':'disabled on public API; scheduled publisher records observations',
             'storage':'local SQLite; persistence depends on host; public ledger versioned in Git',
@@ -140,7 +183,11 @@ def analysis(request:Request,symbol:str,require_fresh:bool=False,request_researc
                     'ticker_symbol':ticker,'timeframe_status':{k:{f:v.get(f) for f in ('freshness','bar_closed_at_utc','expected_close_utc')} for k,v in rows.items()}})
         if require_fresh:
             from kratos.unified_forecast import forecast
-            try:payload['unified_forecast']=forecast(getattr(result,'technical',{}).get('daily'))
+            try:
+                daily=getattr(result,'technical',{}).get('daily')
+                payload['unified_forecast']=forecast(daily)
+                from kratos.advanced_forecast import daily_fingerprint,valid_frame
+                if valid_frame(daily):payload['advanced_input_version']=daily_fingerprint(daily)
             except Exception:payload['unified_forecast']={'status':'WITHHELD','reason':'Model calculation unavailable','horizons':[]}
         ticket = None
         if request_research and require_fresh:

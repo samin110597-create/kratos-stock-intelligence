@@ -118,3 +118,7 @@ pattern diagnostics. No TerraShade code or private APIs are copied.
 ## Unified forecast and personal options
 
 See [December 2026 model and private options guide](docs/UNIFIED_OPTIONS_2026_12.md). The current endpoint evaluates one fixed multi-horizon model, withholding failed research gates. The private options tab independently calculates scenario GEX/VEX/DEX/Charm and supports optional personal-account quote checks. No public options redistribution or real-time guarantee.
+
+## Advanced AI forecasting
+
+Run the full, pinned Amazon Chronos-2 model from Dashboard / Forecast & Plan. See [model, validation and trading limits](docs/CHRONOS2_FORECAST.md). Current KRATOS research and private options tools remain intact.

@@ -26,3 +26,14 @@ for symbol in ('NVDA','GOOG','RY.TO','AAPL'):
     except Exception as exc:record={'symbol':symbol,'error':type(exc).__name__}
     results.append(record);print('PROBE',json.dumps(record),flush=True)
 if not all(r.get('http_status')==200 and r.get('unified_forecast_version')=='KRATOS-UNIFIED-1.0' for r in results):raise RuntimeError('At least one ticker failed strict freshness acceptance; inspect PROBE records')
+
+# Actual upstream-weight inference, not a mocked endpoint or health flag.
+status,advanced=get('/api/advanced-forecast?symbol=AAPL',timeout=240)
+assert status==200 and advanced.get('ticker')=='AAPL', 'Advanced forecast endpoint failed'
+assert advanced.get('model_id')=='amazon/chronos-2' and advanced.get('model_revision')=='29ec3766d36d6f73f0696f85560a422f50e8498c'
+assert advanced.get('inference_completed') is True and advanced.get('inference_tasks',0)>1
+assert [h['horizon_sessions'] for h in advanced['horizons']]==[1,5,20]
+assert all(h['model_price'] is None for h in advanced['horizons'] if h['status']=='WITHHELD')
+assert advanced.get('production_promoted') is False
+print('CHRONOS2',json.dumps({'model':advanced['model_id'],'revision':advanced['model_revision'],
+ 'tasks':advanced['inference_tasks'],'horizons':[{k:h[k] for k in ('horizon_sessions','status','calibration_samples','evaluation_samples','validation','reasons')} for h in advanced['horizons']]}),flush=True)

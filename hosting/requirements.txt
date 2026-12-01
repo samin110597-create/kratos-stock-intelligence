@@ -3,3 +3,5 @@ transformers>=5,<6
 openbb-equity==2.0.0
 openbb-yfinance==2.1.0
 vectorbt==0.28.2
+
+chronos-forecasting==2.3.2
