@@ -28,3 +28,7 @@ The score is a deterministic rule-ranking heuristic, not an estimated win
 probability or proven trading edge. Click a ticker for fundamentals and technical
 research, or AI check for the existing Chronos-2 model. Options, news and AI are
 not blended into scores without prospective evidence. No automatic trades.
+
+## Exact conditional order parameters
+
+A qualifying row now opens a prominent trade-plan card above the table. The selected symbol has a conditional buy-limit ceiling (or stop-limit trigger and ceiling for a waiting setup), protective stop trigger and first take-profit limit. Target 2 is an alternative level; the hypothetical bracket exits all shares at target 1 or the stop. The ticket expires with the minute observation or market close. Verify live broker quotes and catalysts independently. Optional whole-share arithmetic requires the user's own maximum planned loss and cash in the quote currency; no default allocation or leverage, no broker order submission. Stops, fills, and modeled costs are not guaranteed. No ticket is generated for a stale or unqualified setup. The coverage summary explicitly distinguishes failed daily filters, current intraday exclusions, and unavailable data.

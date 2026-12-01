@@ -1,6 +1,6 @@
 const backgroundEngines=['qlib','tradingagents','lean'];
 'use strict';
-const state={feed:{tickers:{}},ticker:null,selectedTicker:null,liveTickers:{},busy:false,lastAttempt:0,tab:'overview',tf:'1D',bars:60,overlay:true,config:{},research:null,frameworks:null,archives:{},engines:{},tickets:{},enginePending:{},paths:{},privateOptions:{},privateQuotes:{},privateError:{},privatePending:{},advanced:{},advancedPending:{},advancedError:{},scanner:{scope:'us',custom:'',pending:false,result:null,error:'',auto:false,lastAttempt:0},request:0};
+const state={feed:{tickers:{}},ticker:null,selectedTicker:null,liveTickers:{},busy:false,lastAttempt:0,tab:'overview',tf:'1D',bars:60,overlay:true,config:{},research:null,frameworks:null,archives:{},engines:{},tickets:{},enginePending:{},paths:{},privateOptions:{},privateQuotes:{},privateError:{},privatePending:{},advanced:{},advancedPending:{},advancedError:{},scanner:{scope:'us',custom:'',pending:false,result:null,error:'',auto:false,lastAttempt:0,planTicker:null,riskBudget:'',cashBudget:''},request:0};
 const el=id=>document.getElementById(id),esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>typeof v==='number'&&Number.isFinite(v);
 const val=(v,d=2)=>num(v)?v.toLocaleString('en-CA',{maximumFractionDigits:d}):'Unavailable';
@@ -80,6 +80,50 @@ function scannerFresh(row,now=Date.now()){
  const t=Date.parse(row.bar_closed_at_utc),end=Date.parse(row.market_close_utc);
  return Number.isFinite(t)&&Number.isFinite(end)&&now>=t&&now-t<=300000&&now<end;
 }
+function scannerTicket(row,now=Date.now()){
+ if(!row||!scannerFresh(row,now)||!['IN_ENTRY_ZONE','WAIT_FOR_TRIGGER'].includes(row.status)||!['USD','CAD'].includes(row.currency))return null;
+ const {price,entry_low:lo,entry_high:hi,stop,target1:target}=row;
+ if(![price,lo,hi,stop,target].every(num)||!(0<stop&&stop<lo&&lo<=hi&&hi<target&&price>stop&&price<=hi))return null;
+ const inZone=price>=lo;
+ if(inZone!==(row.status==='IN_ENTRY_ZONE'))return null;
+ const cost=.002*hi,risk=hi-stop+cost,reward=target-hi-cost,rr=reward/risk;
+ if(!Number.isFinite(rr)||rr<2-1e-8)return null;
+ return {ticker:row.ticker,currency:row.currency,setup:row.setup,
+  status:row.status,reference:price,entryTrigger:inZone?null:lo,entryLimit:hi,entryFloor:lo,
+  stop,target1:target,target2:num(row.target2)&&row.target2>target?row.target2:null,
+  riskPerShare:risk,rewardPerShare:reward,rr,
+  orderType:inZone?'Buy limit (conditional review)':'Buy stop-limit (conditional trigger)',
+  validUntil:new Date(Math.min(Date.parse(row.bar_closed_at_utc)+300000,Date.parse(row.market_close_utc))).toISOString()};
+}
+function ticketShares(ticket,risk,cash){
+ const r=Number(risk),c=Number(cash);
+ if(!ticket||!String(risk).trim()||!String(cash).trim()||!num(r)||!num(c)||r<=0||c<=0)return null;
+ // Whole shares, no assumed leverage; include the full hypothetical round-trip cost.
+ return Math.max(0,Math.min(Math.floor(r/ticket.riskPerShare),Math.floor(c/(ticket.entryLimit*1.002))));
+}
+function tradeTicketCard(rows){
+ const s=state.scanner,valid=rows.map(z=>scannerTicket(z)).filter(Boolean);
+ if(!valid.length)return '';
+ const t=valid.find(z=>z.ticker===s.planTicker)||valid[0];
+ s.planTicker=t.ticker;
+ const m=v=>money(v,t.currency);
+ const options=valid.map(z=>'<option value="'+esc(z.ticker)+'" '+(z.ticker===t.ticker?'selected':'')+'>'+esc(z.ticker+' · '+(z.status==='IN_ENTRY_ZONE'?'in zone':'waiting'))+'</option>').join('');
+ const amount=ticketShares(t,s.riskBudget,s.cashBudget);
+ const stateText=t.status==='IN_ENTRY_ZONE'?'IN ENTRY ZONE — verify broker bid/ask first':'WAIT — do not enter before trigger';
+ const exitNote='After a confirmed fill, the hypothetical bracket exits the entire position at Target 1 or the protective stop, whichever executes first. Target 2 is an alternative research level, not a second automatic order.';
+ return card('Trade plan · exact order parameters','<div class="trade-ticket"><div class="chips"><label>Choose qualifying stock <select id="ticket-symbol">'+options+'</select></label></div><h3>'+esc(t.ticker+' · '+t.setup+' · LONG STOCK')+'</h3><p class="'+(t.status==='IN_ENTRY_ZONE'?'up':'wait')+'"><b>'+esc(stateText)+'</b></p><div class="grid two">'+
+ card('Entry',line('Order template',t.orderType)+line('Latest reported price',m(t.reference))+line('Trigger price',t.entryTrigger===null?'Already in range at observation':m(t.entryTrigger))+line('Maximum buy limit',m(t.entryLimit))+line('Valid price range',m(t.entryFloor)+' – '+m(t.entryLimit))+
+ '<p class="hint">Review only while the current broker price is inside this zone. A limit order can fill below the zone; cancel if the thesis is invalidated. No market order.</p>')+
+ card('Exit bracket',line('Protective stop trigger',m(t.stop))+line('Take-profit limit · target 1',m(t.target1))+line('Alternative target 2',m(t.target2))+line('Estimated net R:R',val(t.rr)+' : 1')+line('Modeled risk per share',m(t.riskPerShare))+'<p class="hint">'+esc(exitNote)+'</p>')+'</div>'+
+ '<div class="notice"><b>Review before placing an order.</b> Data expires '+esc(when(t.validUntil))+'. Refresh, confirm live bid/ask, spreads, halts, earnings and that stop/target have not already been touched. Stops may fill worse or not execute in a halt; stop-limit entries can miss. Cancel unfilled entries when the setup expires. This is a conditional research/paper-trade template, not a validated buy signal.</div>'+
+ '<div class="chips"><label>Maximum planned loss ('+esc(t.currency)+') <input id="ticket-risk" type="number" min="0" step="0.01" placeholder="Enter amount" value="'+esc(s.riskBudget)+'"></label><label>Available cash ('+esc(t.currency)+') <input id="ticket-cash" type="number" min="0" step="0.01" placeholder="Enter amount" value="'+esc(s.cashBudget)+'"></label></div>'+
+ '<div id="ticket-size">'+ticketSizeText(t,amount)+'</div><p class="hint">Optional whole-share arithmetic only, based on amounts you enter; no leverage. Actual losses may exceed the modeled amount. Nothing is sent to a broker.</p></div>');
+}
+function ticketSizeText(t,n){
+ const m=v=>money(v,t.currency);
+ return n===null?'<p>Enter both amounts to calculate hypothetical share quantity.</p>':
+ line('Hypothetical shares',n)+line('Maximum entry notional',m(n*t.entryLimit))+line('Modeled loss at stop incl. costs',m(n*t.riskPerShare))+line('Modeled gain at target incl. costs',m(n*t.rewardPerShare));
+}
 function renderScanner(){
  if(state.tab!=='scanner')return;
  const s=state.scanner,r=s.result,rows=(r?.rows||[]).filter(z=>scannerFresh(z));
@@ -90,18 +134,22 @@ function renderScanner(){
  notify(s.pending?'Fetching market data and checking conditional trade plans…':s.error?'Scanner: '+s.error:r?.status==='MARKET_CLOSED'?'Regular market session closed. No live entry list issued.':r?.status==='DATA_UNAVAILABLE'?'Current provider data unavailable. No archived candidates substituted.':r?'Scan complete · '+rows.length+' current qualifying rows.':'Scan current data to find qualifying long setups.',!!s.error||r?.status==='DATA_UNAVAILABLE');
  const select='<select id="scanner-scope">'+[['us','US liquid / momentum stocks'],['canada','Canadian stocks (TSX)'],['custom','Custom list (up to 50)']].map(([k,v])=>'<option value="'+k+'" '+(s.scope===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';
  let out=card('Live Trade Scanner · Top 20','<p>Scan for bullish breakouts, retests, EMA pullbacks and tight bases. Entry, stop and first exit require at least 2R after assumed 20 bps round-trip costs. Rank is a transparent rule score, not a success probability.</p><div class="chips"><label>Universe '+select+'</label>'+(s.scope==='custom'?'<input id="scanner-custom" aria-label="Custom ticker list" placeholder="NVDA, MU, RY.TO" value="'+esc(s.custom)+'" maxlength="700">':'')+'<button id="run-scanner" class="btn" '+(s.pending?'disabled':'')+'>'+(s.pending?'Scanning…':'Scan / refresh now')+'</button><label><input id="scanner-auto" type="checkbox" '+(s.auto?'checked':'')+'> Auto-refresh every 5 min while visible</label></div><p class="hint">No provider API key needed for the public scan. Regular session only. Uses completed daily levels and completed one-minute observations no more than five minutes old. Not a guaranteed real-time exchange feed.</p>');
+ if(rows.length)out+=tradeTicketCard(rows);
  if(r){
-  out+=card('Coverage & data quality',line('Provider',r.source)+line('Last scan finished',when(r.completed_at_utc))+line('Requested / market open',r.requested_count+' / '+r.open_count)+line('Daily checked / unavailable',r.daily_checked+' / '+r.daily_unavailable)+line('Daily candidates / intraday checked',r.daily_candidates+' / '+r.intraday_checked)+line('Qualified before top-20 cap',r.qualified_count)+line('Excluded',Object.entries(r.excluded||{}).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · ')||'None reported')+'<p class="hint">Only the selected universe was scanned. The scanner does not cover the entire exchange. Market price, spreads, halts and earnings require separate checks.</p>');
+  out+=card('Coverage & data quality',line('Provider',r.source)+line('Last scan finished',when(r.completed_at_utc))+line('Requested / market open',r.requested_count+' / '+r.open_count)+line('Daily checked / unavailable',r.daily_checked+' / '+r.daily_unavailable)+line('Daily candidates / intraday checked',r.daily_candidates+' / '+r.intraday_checked)+line('Failed daily setup filters',Math.max(0,r.daily_checked-r.daily_candidates))+line('Qualified before top-20 cap',r.qualified_count)+line('Excluded',Object.entries(r.excluded||{}).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · ')||'None reported')+'<p class="hint">Only the selected universe was scanned. The scanner does not cover the entire exchange. Market price, spreads, halts and earnings require separate checks.</p>');
  }
  if(rows.length){
   out+=card('Ranked current-session setups','<div style="overflow:auto"><table><thead><tr><th># / Ticker</th><th>Setup / status</th><th>Latest price / bar time</th><th>Entry range</th><th>Stop</th><th>Target 1 / 2</th><th>Net R:R / risk</th><th>Evidence</th></tr></thead><tbody>'+rows.map((z,i)=>{
    const m=v=>money(v,z.currency);
-   return '<tr><td>'+esc(i+1)+'. <button class="chip" data-scan-symbol="'+esc(z.ticker)+'">'+esc(z.ticker)+'</button><br><span class="hint">'+esc(z.currency)+'</span></td><td>'+esc(z.setup)+'<br><span class="'+(z.status==='IN_ENTRY_ZONE'?'up':'wait')+'">'+esc(z.status==='IN_ENTRY_ZONE'?'IN ENTRY ZONE':'WAIT FOR TRIGGER')+'</span></td><td>'+esc(m(z.price))+'<br><span class="hint">'+esc(when(z.bar_closed_at_utc))+'</span></td><td>'+esc(m(z.entry_low)+' – '+m(z.entry_high))+'</td><td>'+esc(m(z.stop))+'</td><td>'+esc(m(z.target1))+' / '+esc(m(z.target2))+'<br><span class="hint">'+esc(z.target_type)+'</span></td><td>'+esc(val(z.rr)+'R / '+val(z.risk_pct)+'%')+'</td><td>'+esc('Score '+val(z.score))+'<br>'+esc('Rel. vol '+val(z.relative_volume)+'×')+'<br>'+esc('20D excess '+val(z.relative_strength_20d*100)+'%')+'<br><button class="chip" data-scan-ai="'+esc(z.ticker)+'">AI check</button></td></tr>';
+   return '<tr><td>'+esc(i+1)+'. <button class="chip" data-scan-symbol="'+esc(z.ticker)+'">'+esc(z.ticker)+'</button><br><span class="hint">'+esc(z.currency)+'</span></td><td>'+esc(z.setup)+'<br><span class="'+(z.status==='IN_ENTRY_ZONE'?'up':'wait')+'">'+esc(z.status==='IN_ENTRY_ZONE'?'IN ENTRY ZONE':'WAIT FOR TRIGGER')+'</span></td><td>'+esc(m(z.price))+'<br><span class="hint">'+esc(when(z.bar_closed_at_utc))+'</span></td><td>'+esc(m(z.entry_low)+' – '+m(z.entry_high))+'</td><td>'+esc(m(z.stop))+'</td><td>'+esc(m(z.target1))+' / '+esc(m(z.target2))+'<br><span class="hint">'+esc(z.target_type)+'</span></td><td>'+esc(val(z.rr)+'R / '+val(z.risk_pct)+'%')+'</td><td>'+esc('Score '+val(z.score))+'<br>'+esc('Rel. vol '+val(z.relative_volume)+'×')+'<br>'+esc('20D excess '+val(z.relative_strength_20d*100)+'%')+'<br><button class="chip" data-scan-plan="'+esc(z.ticker)+'">Trade plan</button> <button class="chip" data-scan-ai="'+esc(z.ticker)+'">AI check</button></td></tr>';
   }).join('')+'</tbody></table></div><p>Click a ticker for its full current analysis, or AI check to open the advanced forecast tab. A qualifying rule setup is not a validated buy signal. Do not treat a reported candle close as an executable quote.</p>');
- }else out+=card('No current qualifying entries','<p>'+(s.pending?'Waiting for current provider observations.':r?.status==='MARKET_CLOSED'?'Run the scanner when regular trading opens. No closed-market price is presented as a live entry.':r?'No rows passed all filters or previous observations aged out. Refresh rather than trading old levels.':'Choose a universe and run the scanner.')+'</p>');
+ }else out+=card('No current qualifying entries','<p>'+(s.pending?'Waiting for current provider observations.':r?.status==='MARKET_CLOSED'?'Run the scanner when regular trading opens. No closed-market price is presented as a live entry.':r?r.status==='DATA_UNAVAILABLE'?'Current data was unavailable. No order parameters can be calculated.':r.daily_candidates===0?'No stock passed the completed-daily setup, liquidity, momentum and minimum 2R filters. Try another universe or refresh after new observations; no trade is forced.':r.qualified_count===0?'Daily setups were found, but none passed current-session entry/freshness checks. Review the exclusion counts above.':'Previous observations aged out. Refresh rather than trading old levels.':'Choose a universe and run the scanner.')+'</p>');
  out+=card('How to read a plan','<p><b>IN ENTRY ZONE:</b> the recent completed minute price is within the conditional range; independently check live bid/ask, execution and catalysts. <b>WAIT FOR TRIGGER:</b> below the range, not yet triggered. Prices above the range, breached stops, touched targets, stale observations and excessive risk are excluded. A projected 2R target is a risk scenario, not a price prediction. Target 2 is shown only if an additional observed level exists.</p><p class="hint">The scanner uses price/volume/relative strength, not an invented blend of AI opinions or GEX. Advanced Chronos, fundamentals, backtests and private options are available per ticker; they have not been validated as scanner ranking features. No automatic trading or profitability guarantee.</p>');
  el('view').innerHTML=out;
- el('scanner-scope').onchange=e=>{s.scope=e.target.value;s.result=null;s.error='';s.auto=false;renderScanner();};
+ if(el('ticket-symbol'))el('ticket-symbol').onchange=e=>{s.planTicker=e.target.value;s.riskBudget='';s.cashBudget='';renderScanner();};
+ for(const key of ['risk','cash'])if(el('ticket-'+key))el('ticket-'+key).oninput=e=>{s[key+'Budget']=e.target.value;const t=scannerTicket(rows.find(z=>z.ticker===s.planTicker));if(!t){renderScanner();return;}el('ticket-size').innerHTML=ticketSizeText(t,ticketShares(t,s.riskBudget,s.cashBudget));};
+ document.querySelectorAll('[data-scan-plan]').forEach(b=>b.onclick=()=>{s.planTicker=b.dataset.scanPlan;s.riskBudget='';s.cashBudget='';renderScanner();if(el('ticket-symbol')?.scrollIntoView)el('ticket-symbol').scrollIntoView({block:'center',behavior:'smooth'});});
+ el('scanner-scope').onchange=e=>{s.scope=e.target.value;s.result=null;s.error='';s.auto=false;s.planTicker=null;s.riskBudget='';s.cashBudget='';renderScanner();};
  if(el('scanner-custom'))el('scanner-custom').oninput=e=>{s.custom=e.target.value;s.auto=false;el('scanner-auto').checked=false;};
  el('scanner-auto').onchange=e=>{s.auto=e.target.checked;};
  el('run-scanner').onclick=()=>runScanner(true);
@@ -117,7 +165,7 @@ async function runScanner(manual=false){
  const s=state.scanner;if(s.pending)return;
  if(!(state.config.same_origin_api||state.config.api_url)){s.error='Current backend not configured';renderScanner();return;}
  const scope=s.scope,custom=s.custom;
- s.pending=true;s.error='';s.result=null;s.lastAttempt=Date.now();if(manual)s.auto=true;renderScanner();
+ s.pending=true;s.error='';s.result=null;s.riskBudget='';s.cashBudget='';s.lastAttempt=Date.now();if(manual)s.auto=true;renderScanner();
  try{
   const r=await fetchJSON(apiBase()+'/api/scanner?scope='+encodeURIComponent(scope)+(scope==='custom'?'&symbols='+encodeURIComponent(custom):''),240000);
   if(r.version!=='KRATOS-SCAN-1.0'||r.scope!==scope||!Array.isArray(r.rows))throw Error('Scanner API response not verified');
@@ -349,7 +397,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='
 el('open-scanner').onclick=()=>openScanner(true);
 el('search').onsubmit=e=>{e.preventDefault();selectTicker(el('ticker').value,!el('archive-mode').checked,!el('archive-mode').checked)};
 setInterval(()=>refreshCurrent().catch(()=>{}),60000);
-setInterval(()=>{if(document.hidden)return;if(state.tab==='scanner'){const s=state.scanner;if(s.auto&&!s.pending&&Date.now()-s.lastAttempt>=300000)runScanner();else if(!el('scanner-custom')?.matches(':focus'))renderScanner();}else if(state.ticker)render()},60000);
+setInterval(()=>{if(document.hidden)return;if(state.tab==='scanner'){const s=state.scanner;if(s.auto&&!s.pending&&Date.now()-s.lastAttempt>=300000)runScanner();else if(!['scanner-custom','ticket-risk','ticket-cash'].some(id=>el(id)?.matches(':focus'))||!(s.result?.rows||[]).some(z=>scannerFresh(z)))renderScanner();}else if(state.ticker)render()},60000);
 document.querySelectorAll('[data-companion]').forEach(button=>button.onclick=()=>{const frame=el('companion-frame');frame.src=button.dataset.companion;frame.title=button.textContent.trim();frame.hidden=false;});
 if(el('close-companion'))el('close-companion').onclick=()=>{const frame=el('companion-frame');frame.hidden=true;frame.removeAttribute('src');};
 boot();
