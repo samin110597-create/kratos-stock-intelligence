@@ -114,3 +114,7 @@ options-flow feed; no options-book values are published on Pages or the public A
 See [the Free Research Lab guide](KRATOS_FREE_RESEARCH_LAB.md). The earlier daily
 sweep/breakout and FVG research remains available alongside the new multi-timeframe
 pattern diagnostics. No TerraShade code or private APIs are copied.
+
+## Unified forecast and personal options
+
+See [December 2026 model and private options guide](docs/UNIFIED_OPTIONS_2026_12.md). The current endpoint evaluates one fixed multi-horizon model, withholding failed research gates. The private options tab independently calculates scenario GEX/VEX/DEX/Charm and supports optional personal-account quote checks. No public options redistribution or real-time guarantee.

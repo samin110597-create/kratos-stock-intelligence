@@ -1,6 +1,6 @@
 const backgroundEngines=['qlib','tradingagents','lean'];
 'use strict';
-const state={feed:{tickers:{}},ticker:null,selectedTicker:null,liveTickers:{},busy:false,lastAttempt:0,tab:'overview',tf:'1D',bars:60,overlay:true,config:{},research:null,frameworks:null,archives:{},engines:{},tickets:{},enginePending:{},paths:{},request:0};
+const state={feed:{tickers:{}},ticker:null,selectedTicker:null,liveTickers:{},busy:false,lastAttempt:0,tab:'overview',tf:'1D',bars:60,overlay:true,config:{},research:null,frameworks:null,archives:{},engines:{},tickets:{},enginePending:{},paths:{},privateOptions:{},privateQuotes:{},privateError:{},privatePending:{},request:0};
 const el=id=>document.getElementById(id),esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>typeof v==='number'&&Number.isFinite(v);
 const val=(v,d=2)=>num(v)?v.toLocaleString('en-CA',{maximumFractionDigits:d}):'Unavailable';
@@ -84,6 +84,7 @@ function render(){const x=activeRecord();if(!x)return;
  if(!x.truth)out+='<div class="notice warn">Evidence report unavailable; source quality and predicted outcomes are not independently verified. No execution signal is established.</div>';
  if(state.tab==='overview'){
   out+=timeframeCards(x);
+  out+=unifiedView(x,m);
   out+=card('Daily price history',candles(t.candles?.['1D']||[],[],d.timeframes?.['1D'])+'<p class="hint">Completed daily candles. Open Technicals to compare intraday charts and calculated price levels.</p>');
   const summary=d.bias==='DOWN'?'The observed trend is weak. A lower price alone does not confirm a bottom. Wait for a closed-bar reversal and reassess the risk.':d.bias==='UP'?'The observed trend is upward. That does not establish a profitable entry. Check support, confirmation, and data age before considering a setup.':'The timeframes do not provide a clear direction. Wait for a more consistent trend or a confirmed reversal.';
   out+='<div class="grid">'+card('Latest daily candle assessment','<p>'+esc(d.summary||summary)+'</p>'+((d.reasons||[]).filter(r=>r!==d.summary).map(r=>'<div class="reason">'+esc(r)+'</div>').join('')))+card('Evidence you can inspect',line('Model',x.analysis_version||'Legacy rules-v1')+line('Source',x.provider)+line('Exchange calendar',x.provenance?.calendar||'Unverified')+line('Currency',x.currency||'Unverified')+line('Minute-bar age',f.age===null?'Unavailable':val(f.age,1)+' minutes')+'<p class="hint">Recent retrieval is not evidence of a recent market trade. A calendar cannot detect a trading halt.</p>')+'</div>';
@@ -114,9 +115,10 @@ function render(){const x=activeRecord();if(!x)return;
   out+=card('FVG pattern evidence',(structure.zones||[]).slice(-8).map(z=>'<div class="reason">'+esc(z.type)+' · '+m(z.lower)+' – '+m(z.upper)+' · '+(z.valid?'Valid pattern':'Invalidated')+' · Tests: '+esc(z.tests)+' · Age: '+esc(z.age_bars)+' bars<br><span class="hint">Created '+esc(when(z.created_at))+' · '+'Invalidation rule: '+esc(z.invalidation)+' · Probability unavailable</span></div>').join('')||'<p>No patterns available in this timeframe.</p>');
  }
  if(state.tab==='fundamentals')out+='<div class="grid">'+card('Provider-reported financial facts',(x.fundamentals?.facts||[]).map(z=>line(z.label,z.value)).join(''))+card('Valuation scope','<p>'+esc(x.fundamentals?.valuation_note||'Unavailable')+'</p><p class="hint">Current vendor metadata is not a publication-dated filing history. No independently audited intrinsic value or bank ROTCE model has been implemented.</p>'+line('Corporate actions reported',(x.corporate_actions||[]).length))+'</div>';
- if(state.tab==='institutional')out+=card('Institutional / Options — evidence status',line('Personal options scenarios','Available in the local Gradio Options map tab; not published here')+line('Verified options prints','Unavailable')+line('Dealer GEX / DEX','Unknown; positions cannot be inferred from OI alone')+line('FINRA ATS / short interest','Not integrated')+line('13F / Form 4','Not integrated')+line('OHLCV volume observations','Inferred proxies only')+'<p>No institutional accumulation, distribution, dealer position, or dark-pool transaction is claimed.</p>');
+ if(state.tab==='institutional')out+=privateOptionsView(x);
  if(state.tab==='catalysts')out+=card('News & catalysts — unavailable','<p>No publication-dated news or filing feed is connected. Earnings, offerings, customer contracts, and macro releases have not been checked by this analysis.</p><p class="hint">This missing context can materially change the technical interpretation. There are no invented headlines or impact scores.</p>');
  if(state.tab==='forecast'){
+  out+=unifiedView(x,m);
   out+=planCard(d,m);
   out+=card('Where price could go next',Object.entries(d.scenarios||{}).map(([name,text])=>'<h3>'+esc(name.toUpperCase())+'</h3><p>'+esc(text)+'</p>').join(''));
   const daily=d.timeframes?.['1D']||{};
@@ -136,8 +138,46 @@ function render(){const x=activeRecord();if(!x)return;
  }
  if(state.tab==='watchlist')out+=card('Published coverage & alert status',line('Published symbols',Object.keys(state.feed.tickers).join(', '))+line('Backend on demand',state.config.same_origin_api||state.config.api_url?'Configured — any supported ticker':'Not deployed / configured')+line('Alerts','Not enabled; no email or web notifications sent')+'<p>Current mode requests fresh analysis automatically while this page is visible. Published snapshots remain separate historical records.</p>');
  out+=card('Source limitations',(x.warnings||[]).map(w=>'<div class="reason">'+esc(w)+'</div>').join('')||'No additional provider warnings.');el('view').innerHTML=out;
+ if(el('run-options'))el('run-options').onclick=()=>loadPrivate('options',x.ticker);
+ if(el('run-quotes'))el('run-quotes').onclick=()=>loadPrivate('quotes',x.ticker);
  if(el('run-paths'))el('run-paths').onclick=async()=>{const ticker=state.ticker;el('run-paths').disabled=true;try{state.paths[ticker]=await fetchJSON(apiBase()+'/api/paths?symbol='+encodeURIComponent(ticker));if(state.ticker===ticker)render()}catch(e){notify('Historical test unavailable: '+e.message,true);if(el('run-paths'))el('run-paths').disabled=false}};
  if(el('timeframe')){el('timeframe').onchange=e=>{state.tf=e.target.value;render()};el('barcount').onchange=e=>{state.bars=Number(e.target.value);render()};el('overlay').onchange=e=>{state.overlay=e.target.checked;render()};}
+}
+function unifiedView(x,m){
+ const u=x.unified_forecast;
+ if(!u||el('archive-mode')?.checked)return card('Unified forecast · research model','<p>Not available for this record. Current mode requests the unified engine; historical data is not a new forecast.</p>');
+ const pct=z=>num(z)?val(z*100,2)+'%':'Unavailable';
+ return card('Unified forecast · '+(u.version||'WITHHELD'),line('Completed reference session',u.asof_session||'Unavailable')+line('Reference close',m(u.reference_close))+
+ (u.horizons||[]).map(h=>'<div class="reason"><h3>'+esc(h.horizon_sessions)+' trading sessions · '+esc(h.status)+'</h3>'+line('Calibration / evaluation samples',h.calibration_samples+' / '+h.evaluation_samples)+line('MAE skill vs no-change',pct(h.validation?.mae_skill_vs_no_change))+line('Historical directional accuracy',pct(h.validation?.direction_accuracy))+line('Empirical interval coverage',pct(h.validation?.empirical_80pct_interval_coverage))+(h.status==='RESEARCH_GATE_PASS'?line('Research estimate',m(h.model_price))+line('Estimated return',pct(h.model_return))+line('Empirical range',(h.research_interval||[]).map(m).join(' – ')):'<p>'+esc((h.reasons||[]).join(' '))+'</p>')+'</div>').join('')+
+ '<p class="hint">'+esc(u.reason||(u.limitations||[]).join(' '))+'</p><p class="hint">Options / news / fundamentals / other engines remain separately labeled context, with zero numerical forecast weight. No prospective edge or production promotion is claimed.</p>');
+}
+function privateOptionsView(x){
+ const t=x.ticker,r=state.privateOptions[t],q=state.privateQuotes[t],pending=state.privatePending[t],archive=el('archive-mode')?.checked;
+ let out=card('Options positioning · personal research','<p>Independent open-interest and Greek scenarios, not actual dealer positions. No third-party site is scraped. For access, enter the private KRATOS backend token at the top of this page (not your provider API key).</p>'+(!archive?'<div class="chips"><label>Provider <select id="options-source"><option value="yahoo">Yahoo (unofficial)</option><option value="tradier">Tradier account</option></select></label><label>Expirations <select id="options-expiries"><option>1</option><option selected>3</option><option>6</option></select></label><button class="btn" id="run-options" '+(pending?'disabled':'')+'>Calculate options map</button><button class="btn" id="run-quotes" '+(pending?'disabled':'')+'>Check account quotes</button></div>':'<p>Private current requests are disabled in archive mode.</p>')+(pending?'<p>Requesting '+esc(pending)+'…</p>':'')+(state.privateError[t]?'<p class="notice warn">'+esc(state.privateError[t])+'</p>':'')+'<p><a href="https://obelion.net/gex" target="_blank" rel="noopener noreferrer">Obelion GEX</a> · <a href="https://terrashade.onrender.com/" target="_blank" rel="noopener noreferrer">TerraShade heatmap</a> · <a href="https://www.theocc.com/market-data" target="_blank" rel="noopener noreferrer">OCC market data</a></p>');
+ if(!archive&&q)out+=card('Independent account price checks',(q.observations||[]).map(a=>line(a.provider,money(a.price,'USD'))+line('Trade time',when(a.event_at_utc))+line('Feed scope',a.feed_scope)+line('Age now',val((Date.now()-Date.parse(a.event_at_utc))/1000,0)+' seconds')).join('')+'<p>'+esc((q.failures||[]).join(' · ')||q.note)+'</p>'+(!(q.observations||[]).length?'<p>No configured account feed responded. Add credentials in the private host settings.</p>':''));
+ if(!archive&&r){
+  const rows=(r.strike_exposure||[]).slice().sort((a,b)=>Math.abs(a.strike-r.spot)-Math.abs(b.strike-r.spot)).slice(0,30).sort((a,b)=>b.strike-a.strike);
+  const n=v=>num(v)?val(v/1e6,3)+'M':'Unavailable';
+  const max=Math.max(1,...rows.map(z=>Math.abs(z.scenario_net_gex)));
+  const dates=r.coverage_expiries||[];
+  const heat=dates.map(e=>'<th>'+esc(e)+'</th>').join('');
+  out+=card('Modeled options exposures',line('Source',r.provider)+line('Retrieved',when(r.option_chain_retrieved_at_utc))+line('Underlying reference',money(r.spot,'USD')+(r.underlying_is_last_daily_close?' · completed daily close':' · account-reported last trade'))+line('Reference time',r.underlying_daily_close_date||when(r.underlying_quote?.event_at_utc))+line('Contracts / covered expiries',r.valid_contracts+' / '+dates.length)+line('Requested expirations',(r.requested_expiries||[]).join(', '))+line('Covered expirations',dates.join(', '))+line('Rejected contracts',r.rejected_contracts)+line('Gross gamma concentration strike',money(r.king_strike_by_gross_gex,'USD'))+line('Largest absolute signed GEX strike',money(r.largest_absolute_net_gex_strike,'USD'))+line('Call / put wall',money(r.call_wall_strike,'USD')+' / '+money(r.put_wall_strike,'USD'))+line('Scenario gamma flip',money(r.scenario_gamma_flip,'USD'))+line('GEX USD per 1% move',n(r.net_scenario_gex_1pct_usd))+line('DEX USD',n(r.net_scenario_dex_usd))+line('VEX USD per IV point',n(r.net_scenario_vex_1ivpoint_usd))+line('Charm USD per day',n(r.net_scenario_charm_1day_usd))+line('Quoted ATM straddle (not verified timely)',money(r.atm_straddle?.straddle_mid,'USD'))+'<p class="hint">'+esc(r.scenario_assumption)+' · OI timing and actual dealer holdings unverified. Coverage is limited to the requested expiries. Not a current trade signal.</p>');
+  out+=card('GEX by strike & expiry · USD millions','<div style="overflow:auto"><table><thead><tr><th>Strike</th><th>Net GEX</th>'+heat+'</tr></thead><tbody>'+rows.map(z=>'<tr><td>'+esc(val(z.strike))+'</td><td style="background:'+(z.scenario_net_gex>=0?'#123e39':'#382b58')+'">'+esc(n(z.scenario_net_gex))+'</td>'+dates.map(e=>{const v=r.expiry_exposure?.[e]?.[String(z.strike)]??r.expiry_exposure?.[e]?.[z.strike.toFixed(1)];return '<td style="background:'+(num(v)?v>=0?'#123e39':'#382b58':'transparent')+'">'+esc(num(v)?n(v):'—')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div><p class="hint">Closest 30 strikes, selected expirations; missing cells are not zero.</p>');
+  out+=card('Alternative dealer assumptions',Object.entries(r.dealer_scenarios||{}).map(([k,v])=>line(k.replaceAll('_',' '),n(v))).join('')+'<p>OI does not determine dealer sign. These scenarios have zero weight in the unified predictive model.</p>');
+ }
+ return out+card('Institutional evidence status',line('Verified options prints','Unavailable')+line('Dealer positions','Unknown')+line('FINRA ATS / short interest','Not integrated')+line('13F / Form 4','Not integrated')+'<p>No institutional order-flow or dealer trade claim.</p>');
+}
+async function loadPrivate(kind,t){
+ if(state.privatePending[t]||el('archive-mode')?.checked)return;
+ const source=el('options-source')?.value||'yahoo',exp=el('options-expiries')?.value||'3';
+ if(!state.config.same_origin_api&&!el('access-token')?.value){state.privateError[t]='Enter your private KRATOS access token; this is not an anonymous data feed.';render();el('access-token')?.focus();return;}
+ const id=state.request;state.privatePending[t]=kind;delete state.privateError[t];if(kind==='options')delete state.privateOptions[t];else delete state.privateQuotes[t];render();
+ try{
+  const url=apiBase()+'/api/private/'+kind+'?symbol='+encodeURIComponent(t)+(kind==='options'?'&source='+encodeURIComponent(source)+'&expiries='+encodeURIComponent(exp):'');
+  const r=await fetchJSON(url,120000);if(id!==state.request||r.ticker!==t)return;
+  if(kind==='options')state.privateOptions[t]=r;else state.privateQuotes[t]=r;
+ }catch(e){if(id===state.request)state.privateError[t]=e.message;}
+ finally{delete state.privatePending[t];if(state.ticker===t)render();}
 }
 function levelRows(levels,m){return (levels||[]).map(z=>'<div class="reason"><b>'+m(z.price)+'</b> · '+esc(z.kind)+'<div class="hint">Known after '+esc(z.known_at?.slice(0,10)||'Unavailable')+'</div></div>').join('')||'<p>No confirmed level available in this history.</p>'}
 function planCard(d,m){return card('The price plan',
@@ -161,7 +201,7 @@ async function boot(){
  for(const file of ['current-research.json','lean-latest.json','committee-latest.json'])fetchJSON('https://raw.githubusercontent.com/samin110597-create/kratos-stock-intelligence/main/site/data/'+file,20000).then(r=>{for(const [symbol,record] of Object.entries(r.tickers||{})){for(const [key,engine] of Object.entries(record.engines||{})){if(!['operational','operational_historical'].includes(engine.status))continue;rememberResearch(symbol,key,record);}}if(state.ticker)render()}).catch(()=>{});
 
 fetchJSON('./data/frameworks.json',20000).then(r=>{state.frameworks=r;if(state.ticker)render()}).catch(()=>{});fetchJSON('./data/research.json',10000).then(r=>{state.research=r;if(state.ticker&&state.tab==='accuracy')render()}).catch(()=>{});try{state.config=await fetchJSON('./config.json',10000)}catch{state.config={}};
- if(el('personal-access'))el('personal-access').hidden=!state.config.personal_access_required;
+ if(el('personal-access'))el('personal-access').hidden=!(state.config.personal_access_required||state.config.same_origin_api||state.config.api_url);
  el('connection').textContent=state.config.same_origin_api||state.config.api_url?'On-demand Python analysis enabled. Any supported US/TSX ticker can be requested.':(state.config.hosting_reason||'Historical archive · Python hosting not connected');
  const archiveLoad=loadFeed().catch(()=>{});
  let previousSymbol=null;try{previousSymbol=sessionStorage.getItem('kratos-selected-research')}catch{}

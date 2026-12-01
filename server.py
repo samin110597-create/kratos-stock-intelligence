@@ -18,7 +18,7 @@ from scripts.publish_snapshot import pack, audit_summary
 app=FastAPI(title='KRATOS Research API',version='0.3.0',docs_url='/api/docs',redoc_url=None)
 origins=[x.strip() for x in os.getenv('KRATOS_ALLOWED_ORIGINS','https://samin110597-create.github.io').split(',') if x.strip()]
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET'],allow_headers=['Content-Type','Authorization'])
-lock=Lock();requests=OrderedDict();workers=BoundedSemaphore(2);engine_workers=BoundedSemaphore(2)
+lock=Lock();requests=OrderedDict();workers=BoundedSemaphore(2);engine_workers=BoundedSemaphore(2);private_workers=BoundedSemaphore(1)
 
 def throttle(request):
     # Do not trust attacker-controlled X-Forwarded-For. Configure trusted proxies at deployment.
@@ -86,10 +86,32 @@ def research_inbox(request:Request):
     return {'requests':pending()}
 
 
+@app.get('/api/private/quotes')
+def private_quotes(request:Request,symbol:str):
+    personal_access(request);throttle(request)
+    if not private_workers.acquire(blocking=False):raise HTTPException(503,'Private data worker busy')
+    try:
+        from kratos.private_market import account_quotes
+        return account_quotes(symbol)
+    except ValueError:raise HTTPException(422,'Unsupported or unavailable account quote') from None
+    except Exception:raise HTTPException(503,'Account quote unavailable') from None
+    finally:private_workers.release()
+
+@app.get('/api/private/options')
+def private_options(request:Request,symbol:str,source:str='yahoo',expiries:int=3):
+    personal_access(request);throttle(request)
+    if source not in ('yahoo','tradier') or not 1<=expiries<=6:raise HTTPException(422,'Choose Yahoo or Tradier and one to six expirations')
+    if not private_workers.acquire(blocking=False):raise HTTPException(503,'Private data worker busy')
+    try:
+        from kratos.private_market import options
+        return options(symbol,source,expiries)
+    except Exception:raise HTTPException(503,'Options data unavailable or unsupported; no exposure calculated') from None
+    finally:private_workers.release()
+
 @app.get('/api/health')
 def health():
     return {'status':'ok','version':'0.3.0','time_utc':datetime.now(timezone.utc).isoformat(),
-            'providers':ROUTER.health,'live_data_guarantee':False,
+            'providers':ROUTER.health,'live_data_guarantee':False,'unified_forecast_version':'KRATOS-UNIFIED-1.0','private_options_available':True,
             'source_revision':(Path(__file__).parent/'SOURCE_REVISION').read_text().strip() if (Path(__file__).parent/'SOURCE_REVISION').exists() else None,
             'forecast_recording':'disabled on public API; scheduled publisher records observations',
             'storage':'local SQLite; persistence depends on host; public ledger versioned in Git',
@@ -116,6 +138,10 @@ def analysis(request:Request,symbol:str,require_fresh:bool=False,request_researc
             if incomplete or (session['market_open'] and not quote.get('live_enough')):
                 return JSONResponse(status_code=409,content={'detail':'Fresh analysis unavailable: a required candle is missing or the market-hours price exceeds 15 minutes. No current levels issued.',
                     'ticker_symbol':ticker,'timeframe_status':{k:{f:v.get(f) for f in ('freshness','bar_closed_at_utc','expected_close_utc')} for k,v in rows.items()}})
+        if require_fresh:
+            from kratos.unified_forecast import forecast
+            try:payload['unified_forecast']=forecast(getattr(result,'technical',{}).get('daily'))
+            except Exception:payload['unified_forecast']={'status':'WITHHELD','reason':'Model calculation unavailable','horizons':[]}
         ticket = None
         if request_research and require_fresh:
             try:
@@ -147,7 +173,7 @@ def engine_analysis(engine:str,request:Request,symbol:str):
 
 @app.get('/config.json')
 def config():
-    return {'api_url':'','same_origin_api':True,'refresh_minutes':15,'personal_access_required':not public_analysis_enabled() and bool(os.getenv('KRATOS_ACCESS_TOKEN')), 'private_research_available':not public_analysis_enabled()}
+    return {'api_url':'','same_origin_api':True,'refresh_minutes':5,'personal_access_required':not public_analysis_enabled() and bool(os.getenv('KRATOS_ACCESS_TOKEN')), 'private_research_available':not public_analysis_enabled()}
 
 app.mount('/',StaticFiles(directory=Path(__file__).parent/'site',html=True),name='dashboard')
 if __name__=='__main__':

@@ -21,8 +21,8 @@ for symbol in ('NVDA','GOOG','RY.TO','AAPL'):
         status,data=get('/api/analyze?symbol='+symbol+'&require_fresh=true')
         ticker=data.get('ticker',{})
         record={'symbol':symbol,'http_status':status,'detail':data.get('detail'),
-            'source':ticker.get('source'),'timeframe_report':ticker.get('timeframe_report'),
+            'source':ticker.get('provider'),'unified_forecast_version':ticker.get('unified_forecast',{}).get('version'),'timeframe_report':ticker.get('timeframe_report'),
             'freshness':ticker.get('freshness'),'data_version':ticker.get('data_version')}
     except Exception as exc:record={'symbol':symbol,'error':type(exc).__name__}
     results.append(record);print('PROBE',json.dumps(record),flush=True)
-if not all(r.get('http_status')==200 for r in results):raise RuntimeError('At least one ticker failed strict freshness acceptance; inspect PROBE records')
+if not all(r.get('http_status')==200 and r.get('unified_forecast_version')=='KRATOS-UNIFIED-1.0' for r in results):raise RuntimeError('At least one ticker failed strict freshness acceptance; inspect PROBE records')

@@ -8,6 +8,7 @@ All calculations can be tested offline with deterministic fixtures.
 """
 from __future__ import annotations
 from collections import defaultdict
+from functools import lru_cache
 from datetime import date, datetime, timezone
 from math import erf, exp, isfinite, log, pi, sqrt
 from typing import Iterable
@@ -17,6 +18,7 @@ MULTIPLIER = 100
 YEAR_DAYS = 365.25
 
 
+@lru_cache(maxsize=256)
 def expiry_cutoff(expiry):
     """Conservative equity cash-session cutoff, not contract-specific settlement."""
     from .calendar import schedule
@@ -84,6 +86,7 @@ def exposure_book(spot: float, contracts: Iterable[dict], *, asof: datetime | No
     All contracts must have expiry YYYY-MM-DD, strike, type, open_interest, iv.
     We do NOT infer actual dealer exposure directions from open interest.
     """
+    # Cache each expiry's calendar lookup and compute Greek sensitivities once per row.
     contracts = list(contracts)
     asof = asof or datetime.now(timezone.utc)
     if asof.tzinfo is None:
@@ -203,6 +206,7 @@ def exposure_book(spot: float, contracts: Iterable[dict], *, asof: datetime | No
         "net_scenario_vex_1ivpoint_usd": sum(x["scenario_vex"] for x in levels),
         "net_scenario_charm_1day_usd": sum(x["scenario_charm"] for x in levels),
         "king_strike_by_gross_gex": top[0]["strike"] if top else None,
+        "largest_absolute_net_gex_strike": max(levels,key=lambda z:abs(z["scenario_net_gex"]))["strike"] if levels and any(abs(z["scenario_net_gex"])>1e-9 for z in levels) else None,
         "call_wall_strike": call_wall, "put_wall_strike": put_wall,
         "scenario_gamma_flip": flip, "atm_straddle": atm_move,
         "strike_exposure": levels, "expiry_exposure": dict(by_expiry),
