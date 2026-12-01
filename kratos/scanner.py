@@ -16,6 +16,9 @@ from .price_plan import swing_levels
 
 VERSION='KRATOS-SCAN-1.0'
 SOURCE='Yahoo Finance via yfinance (unofficial; exchange entitlement unverified)'
+CORE=tuple("""NVDA MRVL LITE MU SNDK AVGO AMAT CIFR IREN DRAM QQQ SPY COHR NBIS ANET BE WDC ALAB VRT LRCX INTC SKHY HOOD COIN QCOM META GOOGL GOOG MSFT IBM APP AMZN ASML TSLA CRWV NOW ORCL AEHR CRDO GEV""".split())
+# These recent US listings have less than 200 sessions of available history.
+SHORT_HISTORY={'DRAM','SKHY'}
 US=tuple(dict.fromkeys("""AAPL MSFT NVDA AMZN GOOG META AVGO TSLA AMD MU AMAT LRCX KLAC ASML
  ARM INTC TSM QCOM MRVL ON MPWR ADI TXN MCHP ANET SMCI DELL HPE VRT PLTR APP
  CRWD PANW ZS NET DDOG SNOW MDB NOW CRM ORCL SHOP UBER ABNB DASH RBLX HOOD COIN
@@ -27,7 +30,10 @@ CA=tuple("""RY.TO TD.TO BMO.TO BNS.TO CM.TO NA.TO SHOP.TO CSU.TO WCN.TO CNR.TO C
  CNQ.TO SU.TO CVE.TO TOU.TO ENB.TO TRP.TO IMO.TO AEM.TO ABX.TO WPM.TO
  FNV.TO K.TO LUN.TO FM.TO TECK-B.TO DOL.TO ATD.TO L.TO GIB-A.TO
  BAM.TO BN.TO TRI.TO MFC.TO SLF.TO WELL.TO HUT.TO CCO.TO""".split())
-UNIVERSES={'us':US,'canada':CA}
+UNIVERSES={'us':US,'canada':CA,'core':()}
+
+def history_minimum(symbol):
+    return 65 if symbol in SHORT_HISTORY else 200
 BENCHMARK={'NYSE':'SPY','TSX':'XIU.TO'}
 MAX_AGE_SECONDS=300
 COST=.002
@@ -35,15 +41,15 @@ MIN_RR=2.
 FIELDS=['Open','High','Low','Close','Volume']
 
 def universe(scope,custom=''):
-    if scope in UNIVERSES:return UNIVERSES[scope]
-    if scope!='custom':raise ValueError('Select US, Canada or custom')
+    if scope in UNIVERSES:return tuple(dict.fromkeys((*CORE,*UNIVERSES[scope])))
+    if scope!='custom':raise ValueError('Select US, core, Canada or custom')
     if len(custom)>700:raise ValueError('Custom symbol list too long')
     names=tuple(dict.fromkeys(valid_symbol(t) for t in re.split(r'[,\s]+',custom.strip()) if t))
     if not 1<=len(names)<=50:raise ValueError('Enter 1–50 custom US or TSX tickers')
     for t in names:
         if t.startswith('^') or t.endswith('.V'):raise ValueError('Use US or TSX stock/ETF symbols')
         calendar_name(t)
-    return names
+    return tuple(dict.fromkeys((*CORE,*names)))
 
 def get_batch(symbols,period,interval):
     import yfinance as yf
@@ -68,7 +74,7 @@ def date_label(stamp):
 
 def daily_frame(raw,symbol,now):
     f=closed_bars(tidy(raw),'1d',now,symbol)
-    if len(f)<200:raise ValueError('Insufficient completed history')
+    if len(f)<history_minimum(symbol):raise ValueError('Insufficient completed history')
     today=pd.Timestamp(now).tz_convert(ET).date()
     sched=schedule(symbol,today-pd.Timedelta(days=10),today)
     done=sched[sched.market_close<=pd.Timestamp(now)]
@@ -79,9 +85,9 @@ def daily_frame(raw,symbol,now):
     if not f.Volume.tail(21).notna().all():raise ValueError('Missing volume')
     return f
 
-def candidate(frame,benchmark):
+def candidate(frame,benchmark,minimum_history=200):
     """One deterministic conditional plan; return None when requirements fail."""
-    if len(frame)<200 or len(benchmark)<21:return None
+    if len(frame)<minimum_history or len(benchmark)<21:return None
     if date_label(frame.index[-1])!=date_label(benchmark.index[-1]):return None
     d=indicators(frame);z=d.iloc[-1];c=float(z.Close);a=float(z.ATR14)
     if not math.isfinite(a) or a<=0 or c<5 or a/c>.15:return None
@@ -136,7 +142,8 @@ def candidate(frame,benchmark):
             'target2':t2,'target_type':'Observed resistance' if overhead else '2R risk projection (not resistance)',
             'rr':round(rr,2),'risk_pct':round((hi-stop)/hi*100,2),'relative_strength_20d':relative,
             'relative_volume':vr,'dollar_volume_20d':dv,'atr':a,'score':round(score,2),
-            'daily_session':str(date_label(frame.index[-1]))}
+            'daily_session':str(date_label(frame.index[-1])),'daily_history_bars':len(frame),
+            'short_history':len(frame)<200}
 
 def recent_session(raw,symbol,now):
     state=session_state(symbol,now)
@@ -180,25 +187,34 @@ def scan(scope='us',custom='',*,download=None,clock=None):
             'intraday_checked':0,'excluded':{},'rows':[],'qualified_count':0,
             'market_states':{k:v['state'] for k,v in markets.items()},'max_quote_age_seconds':MAX_AGE_SECONDS,
             'started_at_utc':started.isoformat(),'completed_at_utc':started.isoformat(),
-            'status':'MARKET_CLOSED','guaranteed_realtime':False,'production_promoted':False}
+            'status':'MARKET_CLOSED','guaranteed_realtime':False,'production_promoted':False,
+            'requested_symbols':list(symbols),'core_watchlist':list(CORE),
+            'core_coverage':{s:{'status':'MARKET_CLOSED' if s not in active else 'NOT_CHECKED',
+                 'minimum_history_bars':history_minimum(s)} for s in CORE}}
     if not active:return result
     benchmarks=tuple(dict.fromkeys(BENCHMARK[calendar_name(s)] for s in active))
     raw=get(tuple(dict.fromkeys([*active,*benchmarks])),'1y','1d')
-    now=clock();daily={};plans={}
+    now=clock();daily={};plans={};daily_errors={}
     for s in dict.fromkeys([*active,*benchmarks]):
         try:daily[s]=daily_frame(raw.get(s),s,now)
-        except (ValueError,TypeError,RuntimeError,AttributeError,KeyError):continue
+        except (ValueError,TypeError,RuntimeError,AttributeError,KeyError) as exc:
+            daily_errors[s]='Insufficient completed history' if str(exc)=='Insufficient completed history' else 'Daily data missing or incomplete'
     for s in active:
         b=BENCHMARK[calendar_name(s)]
         if s not in daily or b not in daily:
-            result['daily_unavailable']+=1;continue
+            result['daily_unavailable']+=1
+            if s in CORE:result['core_coverage'][s].update(status='DAILY_UNAVAILABLE',reason=daily_errors.get(s,'Benchmark unavailable'))
+            continue
         result['daily_checked']+=1
-        p=candidate(daily[s],daily[b])
+        p=candidate(daily[s],daily[b],history_minimum(s))
         if p is not None:plans[s]=p
+        if s in CORE:result['core_coverage'][s].update(status='DAILY_CANDIDATE' if p else 'NO_DAILY_SETUP',daily_history_bars=len(daily[s]),daily_session=str(date_label(daily[s].index[-1])))
     result['daily_candidates']=len(plans)
     # A real current benchmark probe makes data availability explicit even if
     # no stock passes the daily setup rules.
-    minute=get(tuple(dict.fromkeys([*plans,*benchmarks])),'1d','1m')
+    # Always check current minute observations for every open core ticker,
+    # even when its completed-daily filters failed. Only qualifying plans rank.
+    minute=get(tuple(dict.fromkeys([*(s for s in CORE if s in active),*plans,*benchmarks])),'1d','1m')
     now=clock();result['completed_at_utc']=now.isoformat();rows=[]
     result['intraday_source_observations']=len(minute)
     fresh_benchmarks=[]
@@ -207,13 +223,26 @@ def scan(scope='us',custom='',*,download=None,clock=None):
             if recent_session(minute.get(b),b,now)[0] is not None:fresh_benchmarks.append(b)
         except (ValueError,TypeError,RuntimeError,AttributeError,KeyError):pass
     result['fresh_benchmarks']=fresh_benchmarks
+    for s in CORE:
+        if s not in active:continue
+        audit=result['core_coverage'][s]
+        try:observation,reason=recent_session(minute.get(s),s,now)
+        except (ValueError,TypeError,RuntimeError,AttributeError,KeyError):observation,reason=None,'stale_or_missing'
+        if observation is None:
+            audit.update(intraday_status=reason or 'stale_or_missing')
+        else:
+            frame,closed,age,state=observation
+            audit.update(intraday_status='RECENT_MINUTE',bar_closed_at_utc=closed.isoformat(),market_close_utc=state['close_utc'],quote_age_seconds=round(age,1),price=float(frame.Close.iloc[-1]))
     for s,p in plans.items():
         try:r,reason=locate(p,minute.get(s),s,now)
         except (ValueError,TypeError,RuntimeError,AttributeError,KeyError):r,reason=None,'stale_or_missing'
         result['intraday_checked']+=1
         if r is not None:rows.append(r)
         else:result['excluded'][reason]=result['excluded'].get(reason,0)+1
+        if s in CORE:result['core_coverage'][s].update(status=r['status'] if r else 'INTRADAY_EXCLUDED',reason=reason)
     rows.sort(key=lambda r:(r['status']!='IN_ENTRY_ZONE',-r['score'],r['distance_to_entry_pct'],r['ticker']))
     result['qualified_count']=len(rows);result['rows']=rows[:20]
+    top={r['ticker'] for r in result['rows']}
+    for s in CORE:result['core_coverage'][s]['in_top20']=s in top
     result['status']='COMPLETE' if result['daily_checked'] and (fresh_benchmarks or rows) else 'DATA_UNAVAILABLE'
     return result

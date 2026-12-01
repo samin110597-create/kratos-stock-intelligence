@@ -3,7 +3,7 @@ from unittest.mock import patch
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
-from kratos.scanner import universe,locate,scan,VERSION
+from kratos.scanner import universe,locate,scan,VERSION,CORE,history_minimum
 import server
 
 NOW=datetime(2026,12,1,15,0,tzinfo=timezone.utc)
@@ -33,7 +33,14 @@ def test_wait_for_trigger_and_incomplete_session():
 
 def test_universe_bounded_and_market_closed_never_downloads():
     assert len(universe('us'))>100
-    assert universe('custom','NVDA, TSX:RY, NVDA')==('NVDA','RY.TO')
+    assert universe('custom','NVDA, TSX:RY, NVDA')==(*CORE,'RY.TO')
+    assert universe('core')==CORE
+    assert len(CORE)==40
+    assert len(set(CORE))==len(CORE)
+    for scope in ('us','canada','core','custom'):
+        assert set(CORE).issubset(universe(scope,'AAPL' if scope=='custom' else ''))
+    assert history_minimum('DRAM')==history_minimum('SKHY')==65
+    assert history_minimum('NVDA')==200
     with pytest.raises(ValueError):universe('custom','../x')
     def fail(*args):raise AssertionError('Market closed should not download')
     r=scan('custom','AAPL',download=fail,clock=lambda:datetime(2026,12,1,22,tzinfo=timezone.utc))
@@ -57,3 +64,20 @@ def test_current_market_without_valid_minute_feed_never_claims_complete():
     # Deliberately no daily or minute observations.
     r=scan('custom','AAPL',download=lambda *a:{},clock=lambda:NOW)
     assert r['status']=='DATA_UNAVAILABLE' and r['rows']==[]
+
+
+def test_permanent_core_always_requested_and_coverage_reported():
+    calls=[]
+    def download(symbols,period,interval):
+        calls.append((set(symbols),interval))
+        return {}
+    r=scan('custom','AAPL',download=download,clock=lambda:NOW)
+    assert set(CORE).issubset(calls[0][0]) and calls[0][1]=='1d'
+    assert set(CORE).issubset(calls[1][0]) and calls[1][1]=='1m'
+    assert r['requested_count']==len(CORE)+1
+    assert set(r['core_coverage'])==set(CORE)
+    assert all(a['status']=='DAILY_UNAVAILABLE' for a in r['core_coverage'].values())
+    assert r['rows']==[] and r['status']=='DATA_UNAVAILABLE'
+
+def test_all_requested_core_names_are_exact():
+    assert CORE==tuple("NVDA MRVL LITE MU SNDK AVGO AMAT CIFR IREN DRAM QQQ SPY COHR NBIS ANET BE WDC ALAB VRT LRCX INTC SKHY HOOD COIN QCOM META GOOGL GOOG MSFT IBM APP AMZN ASML TSLA CRWV NOW ORCL AEHR CRDO GEV".split())

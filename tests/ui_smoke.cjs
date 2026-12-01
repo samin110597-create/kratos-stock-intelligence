@@ -92,6 +92,7 @@ assert.equal(w.__test.scannerTicket({...row,price:99.5,status:'WAIT_FOR_TRIGGER'
 assert.equal(w.__test.scannerTicket({...row,target1:101},now),null);
 w.__test.state.tab='scanner';w.__test.state.scanner.result={rows:[row],scope:'us',status:'COMPLETE',daily_checked:1,requested_count:1,open_count:1,daily_unavailable:0,daily_candidates:1,intraday_checked:1,qualified_count:1,completed_at_utc:new Date(now).toISOString()};
 w.__test.renderScanner();assert.match(w.document.getElementById('view').textContent,/Trade plan · exact order parameters/);assert.match(w.document.getElementById('view').textContent,/Protective stop trigger/);assert(w.document.getElementById('ticket-risk'));
+assert.match(w.document.getElementById('scanner-scope').textContent,/Core watchlist only/);
 console.log(JSON.stringify({tabs:visited,uncaughtErrors:errors.length,invalidSymbols:'pass',unknownTicker:'pass',holiday:'pass',futureTimestamp:'pass'}));
 dom.window.close();
 })().catch(e=>{console.error(e);process.exit(1)});

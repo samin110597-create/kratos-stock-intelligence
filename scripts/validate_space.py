@@ -39,12 +39,16 @@ print('CHRONOS2',json.dumps({'model':advanced['model_id'],'revision':advanced['m
  'tasks':advanced['inference_tasks'],'horizons':[{k:h[k] for k in ('horizon_sessions','status','calibration_samples','evaluation_samples','validation','reasons')} for h in advanced['horizons']]}),flush=True)
 
 # Real scanner route and provider acceptance. An empty qualifying list is valid.
-status,scan=get('/api/scanner?scope=custom&symbols=AAPL%2CNVDA%2CMSFT',timeout=180)
+status,scan=get('/api/scanner?scope=core',timeout=240)
 assert status==200 and scan.get('version')=='KRATOS-SCAN-1.0'
-assert scan['requested_count']==3 and len(scan['rows'])<=20
+core="NVDA MRVL LITE MU SNDK AVGO AMAT CIFR IREN DRAM QQQ SPY COHR NBIS ANET BE WDC ALAB VRT LRCX INTC SKHY HOOD COIN QCOM META GOOGL GOOG MSFT IBM APP AMZN ASML TSLA CRWV NOW ORCL AEHR CRDO GEV".split()
+assert scan['requested_count']==len(core) and scan['core_watchlist']==core
+assert set(scan['core_coverage'])==set(core) and set(scan['requested_symbols'])==set(core)
+assert len(scan['rows'])<=20
 assert scan['status'] in ('COMPLETE','MARKET_CLOSED'), 'Scanner provider unavailable'
 if scan['status']=='COMPLETE':
     assert scan['daily_checked']>0 and scan['intraday_source_observations']>0
 for row in scan['rows']:
     assert row['quote_age_seconds']<=300 and row['rr']>=2 and row['stop']<row['entry_low']<=row['entry_high']<row['target1']
 print('SCANNER',json.dumps({k:scan.get(k) for k in ('status','requested_count','daily_checked','intraday_source_observations','qualified_count','excluded')}),flush=True)
+print('CORE_COVERAGE',json.dumps({s:{k:a.get(k) for k in ('status','intraday_status','daily_history_bars','minimum_history_bars')} for s,a in scan['core_coverage'].items()}),flush=True)
