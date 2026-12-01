@@ -122,3 +122,7 @@ See [December 2026 model and private options guide](docs/UNIFIED_OPTIONS_2026_12
 ## Advanced AI forecasting
 
 Run the full, pinned Amazon Chronos-2 model from Dashboard / Forecast & Plan. See [model, validation and trading limits](docs/CHRONOS2_FORECAST.md). Current KRATOS research and private options tools remain intact.
+
+## Live Trade Scanner
+
+[Scanner guide](docs/LIVE_SCANNER.md): ranked current-session setups, entry zones, stop levels, exit targets and net risk/reward. No public-scan key or archive substitution. Optional account data remains private.

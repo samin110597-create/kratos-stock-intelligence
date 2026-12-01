@@ -11,7 +11,7 @@ const w=dom.window; const errors=[];
 w.addEventListener('error',e=>errors.push(e.message));
 w.fetch=async url=>({ok:true,json:async()=>String(url).includes('config.json')?{same_origin_api:false}:String(url).includes('frameworks.json')?JSON.parse(fs.readFileSync('site/data/frameworks.json','utf8')):String(url).includes('research.json')?research:String(url).includes('plans.json')?JSON.parse(fs.readFileSync('site/data/plans.json','utf8')):structuredClone(feed)});
 w.AbortController=AbortController;
-w.eval(fs.readFileSync('site/app.js','utf8')+'\nwindow.__test={selectTicker,freshness,state,currentResult,render,rememberResearch,refreshCurrent};');
+w.eval(fs.readFileSync('site/app.js','utf8')+'\nwindow.__test={selectTicker,freshness,state,currentResult,render,rememberResearch,refreshCurrent,scannerFresh,runScanner,openScanner};');
 await new Promise(r=>setTimeout(r,50));
 assert.equal(w.document.getElementById('dashboard').hidden,false);
 assert(!w.document.getElementById('kpis').textContent.includes('220.17'));
@@ -22,7 +22,7 @@ let visited=0;
 for(const tab of w.document.querySelectorAll('.tab')){
  tab.click();if(['qlib','vectorbt'].includes(tab.dataset.tab)){assert.match(w.document.getElementById('view').textContent,/RUN COMPLETED/);assert(!w.document.getElementById('view').textContent.includes('No completed upstream run'));}if(['openbb','tradingagents','lean'].includes(tab.dataset.tab))assert.match(w.document.getElementById('view').textContent,/NOT YET RUN FOR THIS TICKER/);if(tab.dataset.tab==='forecast'){assert.match(w.document.getElementById('view').textContent,/The price plan/);assert.match(w.document.getElementById('view').textContent,/Historical re-analysis/);assert(!w.document.getElementById('view').textContent.includes('ATR ×'));}assert.equal(tab.getAttribute('aria-selected'),'true');assert(w.document.getElementById('view').textContent.length>30);visited++;
 }
-assert.equal(visited,13);assert.deepEqual(errors,[]);
+assert.equal(visited,14);assert.deepEqual(errors,[]);
 // Display real engine states distinctly and safely render untrusted model text.
 w.eval(`window.__test.state.tab='openbb';window.__test.state.enginePending.NVDA={openbb:true};window.__test.render()`);
 assert.match(w.document.getElementById('view').textContent,/CALCULATING/);
@@ -82,6 +82,8 @@ await w.__test.refreshCurrent(w.__test.state.lastAttempt+61000);
 assert.equal(retries,1);assert.equal(w.__test.state.ticker,'AAPL');
 w.document.getElementById('archive-mode').checked=true;
 await w.__test.refreshCurrent(w.__test.state.lastAttempt+600000);assert.equal(retries,1);
+assert.equal(w.__test.scannerFresh({bar_closed_at_utc:'2026-12-01T15:00:00Z',market_close_utc:'2026-12-01T21:00:00Z'},Date.parse('2026-12-01T15:06:00Z')),false);
+assert.equal(w.__test.scannerFresh({bar_closed_at_utc:'2026-12-01T15:00:00Z',market_close_utc:'2026-12-01T21:00:00Z'},Date.parse('2026-12-01T15:01:00Z')),true);
 console.log(JSON.stringify({tabs:visited,uncaughtErrors:errors.length,invalidSymbols:'pass',unknownTicker:'pass',holiday:'pass',futureTimestamp:'pass'}));
 dom.window.close();
 })().catch(e=>{console.error(e);process.exit(1)});

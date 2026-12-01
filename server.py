@@ -18,7 +18,7 @@ from scripts.publish_snapshot import pack, audit_summary
 app=FastAPI(title='KRATOS Research API',version='0.3.0',docs_url='/api/docs',redoc_url=None)
 origins=[x.strip() for x in os.getenv('KRATOS_ALLOWED_ORIGINS','https://samin110597-create.github.io').split(',') if x.strip()]
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=['GET'],allow_headers=['Content-Type','Authorization'])
-lock=Lock();requests=OrderedDict();workers=BoundedSemaphore(2);engine_workers=BoundedSemaphore(2);private_workers=BoundedSemaphore(1);advanced_workers=BoundedSemaphore(1);advanced_cache=OrderedDict()
+lock=Lock();requests=OrderedDict();workers=BoundedSemaphore(2);engine_workers=BoundedSemaphore(2);private_workers=BoundedSemaphore(1);advanced_workers=BoundedSemaphore(1);advanced_cache=OrderedDict();scanner_workers=BoundedSemaphore(1)
 
 def throttle(request):
     # Do not trust attacker-controlled X-Forwarded-For. Configure trusted proxies at deployment.
@@ -151,10 +151,23 @@ def advanced_analysis(request:Request,symbol:str):
         raise HTTPException(503,'Chronos-2 inference unavailable; no substitute model presented as Chronos') from None
     finally:advanced_workers.release()
 
+@app.get('/api/scanner')
+def scanner(request:Request,scope:str='us',symbols:str=''):
+    throttle(request)
+    if not public_analysis_enabled():personal_access(request)
+    from kratos.scanner import scan,universe
+    try:universe(scope,symbols)
+    except ValueError as exc:raise HTTPException(422,str(exc)) from None
+    if not scanner_workers.acquire(blocking=False):
+        raise HTTPException(503,'Scanner busy; retry shortly',headers={'Retry-After':'30'})
+    try:return scan(scope,symbols)
+    except Exception:raise HTTPException(503,'Current scanner data unavailable; no old results substituted') from None
+    finally:scanner_workers.release()
+
 @app.get('/api/health')
 def health():
     return {'status':'ok','version':'0.3.0','time_utc':datetime.now(timezone.utc).isoformat(),
-            'providers':ROUTER.health,'live_data_guarantee':False,'unified_forecast_version':'KRATOS-UNIFIED-1.0','private_options_available':True,'advanced_forecast_version':'KRATOS-CHRONOS2-1.0',
+            'providers':ROUTER.health,'live_data_guarantee':False,'unified_forecast_version':'KRATOS-UNIFIED-1.0','private_options_available':True,'advanced_forecast_version':'KRATOS-CHRONOS2-1.0','scanner_version':'KRATOS-SCAN-1.0',
             'source_revision':(Path(__file__).parent/'SOURCE_REVISION').read_text().strip() if (Path(__file__).parent/'SOURCE_REVISION').exists() else None,
             'forecast_recording':'disabled on public API; scheduled publisher records observations',
             'storage':'local SQLite; persistence depends on host; public ledger versioned in Git',

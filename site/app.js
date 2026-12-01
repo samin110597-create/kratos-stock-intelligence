@@ -1,6 +1,6 @@
 const backgroundEngines=['qlib','tradingagents','lean'];
 'use strict';
-const state={feed:{tickers:{}},ticker:null,selectedTicker:null,liveTickers:{},busy:false,lastAttempt:0,tab:'overview',tf:'1D',bars:60,overlay:true,config:{},research:null,frameworks:null,archives:{},engines:{},tickets:{},enginePending:{},paths:{},privateOptions:{},privateQuotes:{},privateError:{},privatePending:{},advanced:{},advancedPending:{},advancedError:{},request:0};
+const state={feed:{tickers:{}},ticker:null,selectedTicker:null,liveTickers:{},busy:false,lastAttempt:0,tab:'overview',tf:'1D',bars:60,overlay:true,config:{},research:null,frameworks:null,archives:{},engines:{},tickets:{},enginePending:{},paths:{},privateOptions:{},privateQuotes:{},privateError:{},privatePending:{},advanced:{},advancedPending:{},advancedError:{},scanner:{scope:'us',custom:'',pending:false,result:null,error:'',auto:false,lastAttempt:0},request:0};
 const el=id=>document.getElementById(id),esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>typeof v==='number'&&Number.isFinite(v);
 const val=(v,d=2)=>num(v)?v.toLocaleString('en-CA',{maximumFractionDigits:d}):'Unavailable';
@@ -22,7 +22,7 @@ function freshness(x,now=Date.now()){
 function classification(x){return (x.technical_plan||x.decision)?.classification==='AVOID'?'AVOID':'WAIT'}
 function tickerButtons(){const symbols=[...new Set([...Object.keys(state.feed.tickers).filter(k=>!state.feed.tickers[k].error),...Object.keys(state.liveTickers)])];el('tickers').innerHTML=symbols.map(s=>'<option value="'+esc(s)+'"></option>').join('');el('chips').innerHTML=symbols.map(s=>'<button class="chip" data-symbol="'+esc(s)+'">'+esc(s)+'</button>').join('');document.querySelectorAll('[data-symbol]').forEach(b=>b.onclick=()=>selectTicker(b.dataset.symbol,!el('archive-mode').checked,!el('archive-mode').checked));}
 function notify(message,bad=false){el('status').className='notice '+(bad?'warn':'');el('status').textContent=message;}
-async function fetchJSON(url,timeout=180000){const c=new AbortController();const timer=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal,headers:url.includes('/api/')&&el('access-token')?.value?{Authorization:'Bearer '+el('access-token').value}:{}});let data;try{data=await r.json()}catch{const e=Error('Backend returned a non-JSON response (HTTP '+r.status+')');e.status=r.ok?503:r.status;throw e}if(!r.ok){const missing=Object.entries(data.timeframe_status||{}).filter(([,v])=>v.freshness!=='LATEST_COMPLETED').map(([tf])=>tf);const e=Error((typeof data.detail==='string'?data.detail:'HTTP '+r.status)+(missing.length?' Missing current candles: '+missing.join(', '):''));e.status=r.status;throw e}return data}finally{clearTimeout(timer)}}
+async function fetchJSON(url,timeout=180000){const c=new AbortController();const timer=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal,headers:url.includes('/api/')&&(state.config.personal_access_required||url.includes('/api/private/')||url.includes('/api/paths'))&&el('access-token')?.value?{Authorization:'Bearer '+el('access-token').value}:{}});let data;try{data=await r.json()}catch{const e=Error('Backend returned a non-JSON response (HTTP '+r.status+')');e.status=r.ok?503:r.status;throw e}if(!r.ok){const missing=Object.entries(data.timeframe_status||{}).filter(([,v])=>v.freshness!=='LATEST_COMPLETED').map(([tf])=>tf);const e=Error((typeof data.detail==='string'?data.detail:'HTTP '+r.status)+(missing.length?' Missing current candles: '+missing.join(', '):''));e.status=r.status;throw e}return data}finally{clearTimeout(timer)}}
 async function analyzeWithRetry(t,id,background=false){
  for(let attempt=0;attempt<3;attempt++){
   try{return await fetchJSON(apiBase()+'/api/analyze?symbol='+encodeURIComponent(t)+'&require_fresh=true'+(background?'&request_research=true':''),90000)}
@@ -35,6 +35,7 @@ function apiBase(){return state.config.same_origin_api?'':state.config.api_url?.
 async function selectTicker(raw,fetchNew=true,background=false,refreshOnly=false){
  let t=String(raw||'').trim().toUpperCase();if(t.startsWith('TSX:'))t=t.slice(4)+'.TO';t=t.replace(/^(NYSE|NASDAQ):/,'');
  if(!/^[A-Z0-9^][A-Z0-9.^=_-]{0,19}$/.test(t)){notify('Enter a valid US or Canadian symbol, such as NVDA or RY.TO.',true);return}
+ if(state.tab==='scanner')state.tab='overview';syncPrivateAccess();
  const id=++state.request;state.selectedTicker=t;el('ticker').value=t;
  try{sessionStorage.setItem('kratos-selected-research',t)}catch{}
  const archive=!!el('archive-mode')?.checked,enabled=state.config.same_origin_api||!!state.config.api_url;
@@ -64,15 +65,75 @@ async function selectTicker(raw,fetchNew=true,background=false,refreshOnly=false
  }catch(e){if(id!==state.request)return;state.ticker=null;renderUnavailable('On-demand analysis failed for '+t+': '+e.message+'. Automatic retry remains enabled while this page is visible.');}
  finally{if(id===state.request){state.busy=false;el('analyze').disabled=false;el('analyze').textContent='Analyze →'}}
 }
+function syncPrivateAccess(){
+ const p=el('personal-access');if(!p)return;
+ p.hidden=!(state.config.personal_access_required||state.tab==='institutional');
+ if(state.config.personal_access_required)p.open=true;
+}
+function openScanner(autoStart){
+ if(state.busy){state.request++;state.busy=false;el('analyze').disabled=false;el('analyze').textContent='Analyze →';}
+ state.tab='scanner';syncPrivateAccess();renderScanner();
+ const s=state.scanner;
+ if(autoStart&&!s.pending&&!s.result&&!s.error&&(state.config.same_origin_api||state.config.api_url))runScanner();
+}
+function scannerFresh(row,now=Date.now()){
+ const t=Date.parse(row.bar_closed_at_utc),end=Date.parse(row.market_close_utc);
+ return Number.isFinite(t)&&Number.isFinite(end)&&now>=t&&now-t<=300000&&now<end;
+}
+function renderScanner(){
+ if(state.tab!=='scanner')return;
+ const s=state.scanner,r=s.result,rows=(r?.rows||[]).filter(z=>scannerFresh(z));
+ el('dashboard').hidden=false;el('intro').hidden=true;syncPrivateAccess();
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab==='scanner')));
+ const active=rows.filter(z=>z.status==='IN_ENTRY_ZONE').length;
+ el('kpis').innerHTML=stat('In entry zone',active,'Current reported price; not a verified fill')+stat('Waiting for trigger',rows.length-active,'Do not chase')+stat('Daily coverage',r?r.daily_checked+' / '+r.requested_count:'—','Curated universe / custom list')+stat('Scan status',s.pending?'RUNNING':r?.status||'READY',r?when(r.completed_at_utc):'On-demand provider data');
+ notify(s.pending?'Fetching market data and checking conditional trade plans…':s.error?'Scanner: '+s.error:r?.status==='MARKET_CLOSED'?'Regular market session closed. No live entry list issued.':r?.status==='DATA_UNAVAILABLE'?'Current provider data unavailable. No archived candidates substituted.':r?'Scan complete · '+rows.length+' current qualifying rows.':'Scan current data to find qualifying long setups.',!!s.error||r?.status==='DATA_UNAVAILABLE');
+ const select='<select id="scanner-scope">'+[['us','US liquid / momentum stocks'],['canada','Canadian stocks (TSX)'],['custom','Custom list (up to 50)']].map(([k,v])=>'<option value="'+k+'" '+(s.scope===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';
+ let out=card('Live Trade Scanner · Top 20','<p>Scan for bullish breakouts, retests, EMA pullbacks and tight bases. Entry, stop and first exit require at least 2R after assumed 20 bps round-trip costs. Rank is a transparent rule score, not a success probability.</p><div class="chips"><label>Universe '+select+'</label>'+(s.scope==='custom'?'<input id="scanner-custom" aria-label="Custom ticker list" placeholder="NVDA, MU, RY.TO" value="'+esc(s.custom)+'" maxlength="700">':'')+'<button id="run-scanner" class="btn" '+(s.pending?'disabled':'')+'>'+(s.pending?'Scanning…':'Scan / refresh now')+'</button><label><input id="scanner-auto" type="checkbox" '+(s.auto?'checked':'')+'> Auto-refresh every 5 min while visible</label></div><p class="hint">No provider API key needed for the public scan. Regular session only. Uses completed daily levels and completed one-minute observations no more than five minutes old. Not a guaranteed real-time exchange feed.</p>');
+ if(r){
+  out+=card('Coverage & data quality',line('Provider',r.source)+line('Last scan finished',when(r.completed_at_utc))+line('Requested / market open',r.requested_count+' / '+r.open_count)+line('Daily checked / unavailable',r.daily_checked+' / '+r.daily_unavailable)+line('Daily candidates / intraday checked',r.daily_candidates+' / '+r.intraday_checked)+line('Qualified before top-20 cap',r.qualified_count)+line('Excluded',Object.entries(r.excluded||{}).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · ')||'None reported')+'<p class="hint">Only the selected universe was scanned. The scanner does not cover the entire exchange. Market price, spreads, halts and earnings require separate checks.</p>');
+ }
+ if(rows.length){
+  out+=card('Ranked current-session setups','<div style="overflow:auto"><table><thead><tr><th># / Ticker</th><th>Setup / status</th><th>Latest price / bar time</th><th>Entry range</th><th>Stop</th><th>Target 1 / 2</th><th>Net R:R / risk</th><th>Evidence</th></tr></thead><tbody>'+rows.map((z,i)=>{
+   const m=v=>money(v,z.currency);
+   return '<tr><td>'+esc(i+1)+'. <button class="chip" data-scan-symbol="'+esc(z.ticker)+'">'+esc(z.ticker)+'</button><br><span class="hint">'+esc(z.currency)+'</span></td><td>'+esc(z.setup)+'<br><span class="'+(z.status==='IN_ENTRY_ZONE'?'up':'wait')+'">'+esc(z.status==='IN_ENTRY_ZONE'?'IN ENTRY ZONE':'WAIT FOR TRIGGER')+'</span></td><td>'+esc(m(z.price))+'<br><span class="hint">'+esc(when(z.bar_closed_at_utc))+'</span></td><td>'+esc(m(z.entry_low)+' – '+m(z.entry_high))+'</td><td>'+esc(m(z.stop))+'</td><td>'+esc(m(z.target1))+' / '+esc(m(z.target2))+'<br><span class="hint">'+esc(z.target_type)+'</span></td><td>'+esc(val(z.rr)+'R / '+val(z.risk_pct)+'%')+'</td><td>'+esc('Score '+val(z.score))+'<br>'+esc('Rel. vol '+val(z.relative_volume)+'×')+'<br>'+esc('20D excess '+val(z.relative_strength_20d*100)+'%')+'<br><button class="chip" data-scan-ai="'+esc(z.ticker)+'">AI check</button></td></tr>';
+  }).join('')+'</tbody></table></div><p>Click a ticker for its full current analysis, or AI check to open the advanced forecast tab. A qualifying rule setup is not a validated buy signal. Do not treat a reported candle close as an executable quote.</p>');
+ }else out+=card('No current qualifying entries','<p>'+(s.pending?'Waiting for current provider observations.':r?.status==='MARKET_CLOSED'?'Run the scanner when regular trading opens. No closed-market price is presented as a live entry.':r?'No rows passed all filters or previous observations aged out. Refresh rather than trading old levels.':'Choose a universe and run the scanner.')+'</p>');
+ out+=card('How to read a plan','<p><b>IN ENTRY ZONE:</b> the recent completed minute price is within the conditional range; independently check live bid/ask, execution and catalysts. <b>WAIT FOR TRIGGER:</b> below the range, not yet triggered. Prices above the range, breached stops, touched targets, stale observations and excessive risk are excluded. A projected 2R target is a risk scenario, not a price prediction. Target 2 is shown only if an additional observed level exists.</p><p class="hint">The scanner uses price/volume/relative strength, not an invented blend of AI opinions or GEX. Advanced Chronos, fundamentals, backtests and private options are available per ticker; they have not been validated as scanner ranking features. No automatic trading or profitability guarantee.</p>');
+ el('view').innerHTML=out;
+ el('scanner-scope').onchange=e=>{s.scope=e.target.value;s.result=null;s.error='';s.auto=false;renderScanner();};
+ if(el('scanner-custom'))el('scanner-custom').oninput=e=>{s.custom=e.target.value;s.auto=false;el('scanner-auto').checked=false;};
+ el('scanner-auto').onchange=e=>{s.auto=e.target.checked;};
+ el('run-scanner').onclick=()=>runScanner(true);
+ document.querySelectorAll('[data-scan-symbol],[data-scan-ai]').forEach(b=>b.onclick=async()=>{
+  const t=b.dataset.scanSymbol||b.dataset.scanAi;
+  if(!(r?.rows||[]).some(z=>z.ticker===t&&scannerFresh(z))){renderScanner();return;}
+  el('archive-mode').checked=false;state.tab=b.dataset.scanAi?'forecast':'overview';
+  await selectTicker(t,true,true);
+  if(b.dataset.scanAi&&state.ticker===t&&state.liveTickers[t]?.advanced_input_version)loadAdvanced(t,state.liveTickers[t].advanced_input_version);
+ });
+}
+async function runScanner(manual=false){
+ const s=state.scanner;if(s.pending)return;
+ if(!(state.config.same_origin_api||state.config.api_url)){s.error='Current backend not configured';renderScanner();return;}
+ const scope=s.scope,custom=s.custom;
+ s.pending=true;s.error='';s.result=null;s.lastAttempt=Date.now();if(manual)s.auto=true;renderScanner();
+ try{
+  const r=await fetchJSON(apiBase()+'/api/scanner?scope='+encodeURIComponent(scope)+(scope==='custom'?'&symbols='+encodeURIComponent(custom):''),240000);
+  if(r.version!=='KRATOS-SCAN-1.0'||r.scope!==scope||!Array.isArray(r.rows))throw Error('Scanner API response not verified');
+  if(s.scope===scope&&s.custom===custom)s.result=r;
+ }catch(e){s.error=e.message;}
+ finally{s.pending=false;if(state.tab==='scanner')renderScanner();}
+}
 function activeRecord(){return el('archive-mode')?.checked?state.feed.tickers[state.ticker]:state.liveTickers[state.ticker];}
 async function refreshCurrent(now=Date.now()){
- if(document.hidden||state.busy||el('archive-mode')?.checked||!(state.config.same_origin_api||state.config.api_url)||!state.selectedTicker)return;
+ if(state.tab==='scanner'||document.hidden||state.busy||el('archive-mode')?.checked||!(state.config.same_origin_api||state.config.api_url)||!state.selectedTicker)return;
  if(state.config.personal_access_required&&!el('access-token')?.value)return;
  const interval=Math.max(1,Number(state.config.refresh_minutes)||5)*60000;
  const wait=state.ticker&&currentResult(activeRecord()||{},now)?interval:60000;
  if(now-state.lastAttempt>=wait)await selectTicker(state.selectedTicker,true,false,true);
 }
-function render(){const x=activeRecord();if(!x)return;
+function render(){syncPrivateAccess();if(state.tab==='scanner'){renderScanner();return;}const x=activeRecord();if(!x)return;
  if(!el('archive-mode')?.checked&&!currentResult(x)){renderUnavailable('Fresh analysis unavailable for '+x.ticker+'. Archived prices and trading levels are hidden.');return;}const t=x.technical||{},d=x.technical_plan||x.decision||{},f=freshness(x),m=v=>money(v,x.currency);let out='';
  if(['openbb','qlib','tradingagents','vectorbt','lean'].includes(state.tab))out+=frameworkView(x);
  if(state.tab==='overview')out+=integratedView(x);
@@ -224,7 +285,7 @@ function unifiedView(x,m){
 }
 function privateOptionsView(x){
  const t=x.ticker,r=state.privateOptions[t],q=state.privateQuotes[t],pending=state.privatePending[t],archive=el('archive-mode')?.checked;
- let out=card('Options positioning · personal research','<p>Independent open-interest and Greek scenarios, not actual dealer positions. No third-party site is scraped. For access, enter the private KRATOS backend token at the top of this page (not your provider API key).</p>'+(!archive?'<div class="chips"><label>Provider <select id="options-source"><option value="yahoo">Yahoo (unofficial)</option><option value="tradier">Tradier account</option></select></label><label>Expirations <select id="options-expiries"><option>1</option><option selected>3</option><option>6</option></select></label><button class="btn" id="run-options" '+(pending?'disabled':'')+'>Calculate options map</button><button class="btn" id="run-quotes" '+(pending?'disabled':'')+'>Check account quotes</button></div>':'<p>Private current requests are disabled in archive mode.</p>')+(pending?'<p>Requesting '+esc(pending)+'…</p>':'')+(state.privateError[t]?'<p class="notice warn">'+esc(state.privateError[t])+'</p>':'')+'<p><a href="https://obelion.net/gex" target="_blank" rel="noopener noreferrer">Obelion GEX</a> · <a href="https://terrashade.onrender.com/" target="_blank" rel="noopener noreferrer">TerraShade heatmap</a> · <a href="https://www.theocc.com/market-data" target="_blank" rel="noopener noreferrer">OCC market data</a></p>');
+ let out=card('Options positioning · personal research','<p>Independent open-interest and Greek scenarios, not actual dealer positions. No third-party site is scraped. Free reference sites below require no KRATOS token. Calculating account/option-chain exposure is an optional protected feature; the scanner and public forecasts do not require it.</p>'+(!archive?'<div class="chips"><label>Provider <select id="options-source"><option value="yahoo">Yahoo (unofficial)</option><option value="tradier">Tradier account</option></select></label><label>Expirations <select id="options-expiries"><option>1</option><option selected>3</option><option>6</option></select></label><button class="btn" id="run-options" '+(pending?'disabled':'')+'>Calculate options map</button><button class="btn" id="run-quotes" '+(pending?'disabled':'')+'>Check account quotes</button></div>':'<p>Private current requests are disabled in archive mode.</p>')+(pending?'<p>Requesting '+esc(pending)+'…</p>':'')+(state.privateError[t]?'<p class="notice warn">'+esc(state.privateError[t])+'</p>':'')+'<p><a href="https://obelion.net/gex" target="_blank" rel="noopener noreferrer">Obelion GEX</a> · <a href="https://terrashade.onrender.com/" target="_blank" rel="noopener noreferrer">TerraShade heatmap</a> · <a href="https://www.theocc.com/market-data" target="_blank" rel="noopener noreferrer">OCC market data</a></p>');
  if(!archive&&q)out+=card('Independent account price checks',(q.observations||[]).map(a=>line(a.provider,money(a.price,'USD'))+line('Trade time',when(a.event_at_utc))+line('Feed scope',a.feed_scope)+line('Age now',val((Date.now()-Date.parse(a.event_at_utc))/1000,0)+' seconds')).join('')+'<p>'+esc((q.failures||[]).join(' · ')||q.note)+'</p>'+(!(q.observations||[]).length?'<p>No configured account feed responded. Add credentials in the private host settings.</p>':''));
  if(!archive&&r){
   const rows=(r.strike_exposure||[]).slice().sort((a,b)=>Math.abs(a.strike-r.spot)-Math.abs(b.strike-r.spot)).slice(0,30).sort((a,b)=>b.strike-a.strike);
@@ -241,7 +302,7 @@ function privateOptionsView(x){
 async function loadPrivate(kind,t){
  if(state.privatePending[t]||el('archive-mode')?.checked)return;
  const source=el('options-source')?.value||'yahoo',exp=el('options-expiries')?.value||'3';
- if(!state.config.same_origin_api&&!el('access-token')?.value){state.privateError[t]='Enter your private KRATOS access token; this is not an anonymous data feed.';render();el('access-token')?.focus();return;}
+ if(!state.config.same_origin_api&&!el('access-token')?.value){state.privateError[t]='Optional private data is not connected. Use the free reference links or unlock the private settings; no token is needed for ordinary scanning.';render();el('personal-access').open=true;el('access-token')?.focus();return;}
  const id=state.request;state.privatePending[t]=kind;delete state.privateError[t];if(kind==='options')delete state.privateOptions[t];else delete state.privateQuotes[t];render();
  try{
   const url=apiBase()+'/api/private/'+kind+'?symbol='+encodeURIComponent(t)+(kind==='options'?'&source='+encodeURIComponent(source)+'&expiries='+encodeURIComponent(exp):'');
@@ -272,7 +333,7 @@ async function boot(){
  for(const file of ['current-research.json','lean-latest.json','committee-latest.json'])fetchJSON('https://raw.githubusercontent.com/samin110597-create/kratos-stock-intelligence/main/site/data/'+file,20000).then(r=>{for(const [symbol,record] of Object.entries(r.tickers||{})){for(const [key,engine] of Object.entries(record.engines||{})){if(!['operational','operational_historical'].includes(engine.status))continue;rememberResearch(symbol,key,record);}}if(state.ticker)render()}).catch(()=>{});
 
 fetchJSON('./data/frameworks.json',20000).then(r=>{state.frameworks=r;if(state.ticker)render()}).catch(()=>{});fetchJSON('./data/research.json',10000).then(r=>{state.research=r;if(state.ticker&&state.tab==='accuracy')render()}).catch(()=>{});try{state.config=await fetchJSON('./config.json',10000)}catch{state.config={}};
- if(el('personal-access'))el('personal-access').hidden=!(state.config.personal_access_required||state.config.same_origin_api||state.config.api_url);
+ syncPrivateAccess();
  el('connection').textContent=state.config.same_origin_api||state.config.api_url?'On-demand Python analysis enabled. Any supported US/TSX ticker can be requested.':(state.config.hosting_reason||'Historical archive · Python hosting not connected');
  const archiveLoad=loadFeed().catch(()=>{});
  let previousSymbol=null;try{previousSymbol=sessionStorage.getItem('kratos-selected-research')}catch{}
@@ -280,13 +341,15 @@ fetchJSON('./data/frameworks.json',20000).then(r=>{state.frameworks=r;if(state.t
  const enabled=!!(state.config.same_origin_api||state.config.api_url);
  if(!enabled)await archiveLoad;
  const first=chosen||'NVDA';
+ if(new URLSearchParams(location.search).get('view')==='scanner'){openScanner(true);return;}
  await selectTicker(first,enabled,false);
 }
 if(el('archive-mode'))el('archive-mode').onchange=()=>selectTicker(state.selectedTicker||el('ticker').value||'NVDA',!el('archive-mode').checked,false);
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;if(state.ticker)render()});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='scanner'){openScanner(true);return;}const wasScanner=state.tab==='scanner';state.tab=b.dataset.tab;syncPrivateAccess();if(state.ticker)render();else if(wasScanner)selectTicker(state.selectedTicker||'NVDA',!el('archive-mode').checked,false);});
+el('open-scanner').onclick=()=>openScanner(true);
 el('search').onsubmit=e=>{e.preventDefault();selectTicker(el('ticker').value,!el('archive-mode').checked,!el('archive-mode').checked)};
 setInterval(()=>refreshCurrent().catch(()=>{}),60000);
-setInterval(()=>{if(state.ticker&&!document.hidden)render()},60000);
+setInterval(()=>{if(document.hidden)return;if(state.tab==='scanner'){const s=state.scanner;if(s.auto&&!s.pending&&Date.now()-s.lastAttempt>=300000)runScanner();else if(!el('scanner-custom')?.matches(':focus'))renderScanner();}else if(state.ticker)render()},60000);
 document.querySelectorAll('[data-companion]').forEach(button=>button.onclick=()=>{const frame=el('companion-frame');frame.src=button.dataset.companion;frame.title=button.textContent.trim();frame.hidden=false;});
 if(el('close-companion'))el('close-companion').onclick=()=>{const frame=el('companion-frame');frame.hidden=true;frame.removeAttribute('src');};
 boot();
@@ -337,6 +400,7 @@ function currentResult(x,now=Date.now()){
  f.status.indexOf('UNVERIFIED')<0&&(!f.open||f.live)&&!x.refresh_failed;
 }
 function renderUnavailable(reason){
+ if(state.tab==='scanner'){renderScanner();return;}
  el('dashboard').hidden=false;el('intro').hidden=true;
  notify(reason,true);
  el('kpis').innerHTML=['1 hour','4 hours','Daily','Weekly'].map(tf=>stat(tf,'UNAVAILABLE','Awaiting verified current candles')).join('');
