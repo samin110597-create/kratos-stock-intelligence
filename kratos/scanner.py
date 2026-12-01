@@ -125,7 +125,8 @@ def candidate(frame,benchmark):
     if rr<MIN_RR-1e-8:return None
     # Round conservatively before recomputing the published risk/reward.
     lo=math.ceil(lo*100)/100;hi=math.floor(hi*100)/100
-    stop=math.floor(stop*100)/100;t1=math.floor(t1*100)/100
+    stop=math.floor(stop*100)/100
+    t1=math.floor(t1*100)/100 if overhead else math.ceil((hi+2*(hi-stop+COST*hi)+COST*hi)*100)/100
     t2=math.floor(t2*100)/100 if t2 is not None else None
     if not 0<stop<lo<=hi<t1:return None
     rr=(t1-hi-COST*hi)/(hi-stop+COST*hi)
@@ -137,7 +138,7 @@ def candidate(frame,benchmark):
             'relative_volume':vr,'dollar_volume_20d':dv,'atr':a,'score':round(score,2),
             'daily_session':str(date_label(frame.index[-1]))}
 
-def locate(plan,raw,symbol,now):
+def recent_session(raw,symbol,now):
     state=session_state(symbol,now)
     if not state['market_open']:return None,'market_closed'
     frame=closed_bars(tidy(raw),'1min',now,symbol)
@@ -152,6 +153,12 @@ def locate(plan,raw,symbol,now):
     if not bounds or bounds[0] is None:return None,'stale_or_missing'
     closed=bounds[0][1];age=(pd.Timestamp(now)-closed).total_seconds()
     if not 0<=age<=MAX_AGE_SECONDS:return None,'stale_or_missing'
+    return (frame,closed,age,state),None
+
+def locate(plan,raw,symbol,now):
+    observed,reason=recent_session(raw,symbol,now)
+    if observed is None:return None,reason
+    frame,closed,age,state=observed
     p=float(frame.Close.iloc[-1]);lo=plan['entry_low'];hi=plan['entry_high']
     if float(frame.Low.min())<=plan['stop'] or float(frame.High.max())>=plan['target1']:
         return None,'invalidated_or_target_touched'
@@ -194,6 +201,12 @@ def scan(scope='us',custom='',*,download=None,clock=None):
     minute=get(tuple(dict.fromkeys([*plans,*benchmarks])),'1d','1m')
     now=clock();result['completed_at_utc']=now.isoformat();rows=[]
     result['intraday_source_observations']=len(minute)
+    fresh_benchmarks=[]
+    for b in benchmarks:
+        try:
+            if recent_session(minute.get(b),b,now)[0] is not None:fresh_benchmarks.append(b)
+        except (ValueError,TypeError,RuntimeError,AttributeError,KeyError):pass
+    result['fresh_benchmarks']=fresh_benchmarks
     for s,p in plans.items():
         try:r,reason=locate(p,minute.get(s),s,now)
         except (ValueError,TypeError,RuntimeError,AttributeError,KeyError):r,reason=None,'stale_or_missing'
@@ -202,5 +215,5 @@ def scan(scope='us',custom='',*,download=None,clock=None):
         else:result['excluded'][reason]=result['excluded'].get(reason,0)+1
     rows.sort(key=lambda r:(r['status']!='IN_ENTRY_ZONE',-r['score'],r['distance_to_entry_pct'],r['ticker']))
     result['qualified_count']=len(rows);result['rows']=rows[:20]
-    result['status']='COMPLETE' if result['daily_checked'] and minute else 'DATA_UNAVAILABLE'
+    result['status']='COMPLETE' if result['daily_checked'] and (fresh_benchmarks or rows) else 'DATA_UNAVAILABLE'
     return result

@@ -51,3 +51,9 @@ def test_api_public_scanner_no_token(monkeypatch):
     assert c.get('/api/private/options?symbol=AAPL').status_code==401
     assert c.get('/api/scanner?scope=custom&symbols=../x').status_code==422
     with server.lock:server.requests.clear()
+
+
+def test_current_market_without_valid_minute_feed_never_claims_complete():
+    # Deliberately no daily or minute observations.
+    r=scan('custom','AAPL',download=lambda *a:{},clock=lambda:NOW)
+    assert r['status']=='DATA_UNAVAILABLE' and r['rows']==[]

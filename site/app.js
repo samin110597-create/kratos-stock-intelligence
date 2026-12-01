@@ -74,7 +74,7 @@ function openScanner(autoStart){
  if(state.busy){state.request++;state.busy=false;el('analyze').disabled=false;el('analyze').textContent='Analyze →';}
  state.tab='scanner';syncPrivateAccess();renderScanner();
  const s=state.scanner;
- if(autoStart&&!s.pending&&!s.result&&!s.error&&(state.config.same_origin_api||state.config.api_url))runScanner();
+ if(autoStart&&!s.pending&&!s.result&&!s.error&&(state.config.same_origin_api||state.config.api_url))runScanner(true);
 }
 function scannerFresh(row,now=Date.now()){
  const t=Date.parse(row.bar_closed_at_utc),end=Date.parse(row.market_close_utc);
