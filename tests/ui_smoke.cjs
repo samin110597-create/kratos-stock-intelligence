@@ -11,7 +11,7 @@ const w=dom.window; const errors=[];
 w.addEventListener('error',e=>errors.push(e.message));
 w.fetch=async url=>({ok:true,json:async()=>String(url).includes('config.json')?{same_origin_api:false}:String(url).includes('frameworks.json')?JSON.parse(fs.readFileSync('site/data/frameworks.json','utf8')):String(url).includes('research.json')?research:String(url).includes('plans.json')?JSON.parse(fs.readFileSync('site/data/plans.json','utf8')):structuredClone(feed)});
 w.AbortController=AbortController;
-w.eval(fs.readFileSync('site/app.js','utf8')+'\nwindow.__test={selectTicker,freshness,state,currentResult,render,rememberResearch};');
+w.eval(fs.readFileSync('site/app.js','utf8')+'\nwindow.__test={selectTicker,freshness,state,currentResult,render,rememberResearch,refreshCurrent};');
 await new Promise(r=>setTimeout(r,50));
 assert.equal(w.document.getElementById('dashboard').hidden,false);
 assert(!w.document.getElementById('kpis').textContent.includes('220.17'));
@@ -43,6 +43,7 @@ assert.equal(status.open,false);assert.equal(status.live,false);
 const future=w.eval(`window.__test.freshness({analysis_version:'rules-v2.0.0',minute_bar_utc:'2026-10-19T15:05:00Z',session_schedule:[{date:'2026-10-19',open_utc:'2026-10-19T13:30:00Z',close_utc:'2026-10-19T20:00:00Z'}]},Date.parse('2026-10-19T15:00:00Z'))`);
 assert.equal(future.live,false);
 // Hosted path: an arbitrary ticker must call the backend with the service token.
+w.document.getElementById('archive-mode').checked=false;
 w.__test.state.config={api_url:'https://backend.example.test',personal_access_required:true};
 let requested=0;
 w.fetch=async (url,options)=>{requested++;assert.equal(url,'https://backend.example.test/api/analyze?symbol=AAPL&require_fresh=true');assert.equal(options.headers.Authorization,'Bearer fixture-token');const x=structuredClone(feed.tickers.NVDA);x.ticker='AAPL';return {ok:true,json:async()=>({ticker:x})};};
@@ -64,8 +65,23 @@ w.document.getElementById('search').dispatchEvent(new w.Event('submit',{bubbles:
 await new Promise(resolve=>setTimeout(resolve,20));
 assert(submitted.some(url=>url.endsWith('symbol=SHOP.TO&require_fresh=true&request_research=true')));
 assert.equal(w.__test.state.tickets['SHOP.TO'].status,'received');
+assert.equal(w.__test.state.selectedTicker,'SHOP.TO');
+assert(!w.__test.state.feed.tickers['SHOP.TO']); // live requests never rewrite the historical archive
+assert.equal(w.__test.state.liveTickers['SHOP.TO'].ticker,'SHOP.TO');
 w.__test.rememberResearch('SHOP.TO','qlib',{symbol:'NVDA',engines:{qlib:{status:'operational_historical'}}});
 assert(!w.__test.state.archives['SHOP.TO']?.qlib);
+// A failed current request must not substitute a snapshot; automatic retry keeps the symbol.
+w.fetch=async ()=>({ok:false,status:422,json:async()=>({detail:'Provider rejected symbol'})});
+await w.__test.selectTicker('AAPL');
+assert.equal(w.__test.state.selectedTicker,'AAPL');
+assert.equal(w.__test.state.ticker,null);
+assert.match(w.document.getElementById('view').textContent,/No current analysis issued/);
+let retries=0;w.fetch=async url=>{retries++;assert.match(url,/symbol=AAPL&require_fresh=true$/);const x=structuredClone(feed.tickers.NVDA);x.ticker='AAPL';return {ok:true,json:async()=>({ticker:x})};};
+Object.defineProperty(w.document,'hidden',{value:false,configurable:true});
+await w.__test.refreshCurrent(w.__test.state.lastAttempt+61000);
+assert.equal(retries,1);assert.equal(w.__test.state.ticker,'AAPL');
+w.document.getElementById('archive-mode').checked=true;
+await w.__test.refreshCurrent(w.__test.state.lastAttempt+600000);assert.equal(retries,1);
 console.log(JSON.stringify({tabs:visited,uncaughtErrors:errors.length,invalidSymbols:'pass',unknownTicker:'pass',holiday:'pass',futureTimestamp:'pass'}));
 dom.window.close();
 })().catch(e=>{console.error(e);process.exit(1)});

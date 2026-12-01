@@ -1,8 +1,5 @@
-> **2026-11-12 architecture update:** [Verified framework status and hosting blocker](docs/ARCHITECTURE_2026_11.md).
-> GitHub Pages remains the dated research fallback. Genuine Qlib and VectorBT historical
-> experiments are available in separate tabs. OpenBB, TradingAgents and LEAN are explicitly
-> unavailable. No live any-ticker backend has been deployed: the connected non-Pro Hugging
-> Face account cannot create a Docker Space without a paid plan. No paid service activated.
+> **2026-12-01 live workspace:** The existing [Hugging Face backend](https://huggingface.co/spaces/Smit1105/kratos-backend) passed strict on-demand acceptance for NVDA, GOOG, RY.TO and AAPL on November 20. Current mode requests supported tickers directly; the separately labeled archive is not a live fallback. The browser refreshes current analysis every five minutes while visible and retries failures. [Deployment evidence](https://github.com/samin110597-create/kratos-stock-intelligence/actions/runs/44763636164). Historical November 12 constraints are documented [here](docs/ARCHITECTURE_2026_11.md).
+> GitHub Pages is the frontend; existing ZeroGPU Python hosting performs on-demand calculations. Data-source delays, missing candles, host downtime and unvalidated forecasts remain explicit limitations. No paid service was activated by this workspace change.
 
 # KRATOS Stock Intelligence — evidence-first research
 
@@ -23,10 +20,7 @@ No Vercel, brokerage automation, invented prices or calibrated confidence gauges
 5. Open **Accuracy** to inspect frozen observations and separate outcomes. There
    is no proven trading accuracy yet. Institutional and news tabs disclose gaps.
 
-**The current public site is snapshot mode.** The Python API is implemented, but
-an external backend is not automatically created by publishing GitHub Pages. A
-symbol outside published coverage needs the Python service below. No fake response
-or watchlist substitution is used. The default published list includes a TSX example.
+**Current mode is on-demand.** Enter a supported US/TSX ticker even if it is absent from the archive. The Python service fetches provider observations and runs the analysis; strict freshness checks can reject incomplete data. Historical mode is explicitly opt-in. The More research section opens Q-State, the metals terminal and the momentum scanner inside KRATOS, with direct-link fallbacks. These companion models are not fused into the KRATOS forecast.
 
 ## What changed in v0.2
 

@@ -1,6 +1,6 @@
 const backgroundEngines=['qlib','tradingagents','lean'];
 'use strict';
-const state={feed:{tickers:{}},ticker:null,tab:'overview',tf:'1D',bars:60,overlay:true,config:{},research:null,frameworks:null,archives:{},engines:{},tickets:{},enginePending:{},paths:{},request:0};
+const state={feed:{tickers:{}},ticker:null,selectedTicker:null,liveTickers:{},busy:false,lastAttempt:0,tab:'overview',tf:'1D',bars:60,overlay:true,config:{},research:null,frameworks:null,archives:{},engines:{},tickets:{},enginePending:{},paths:{},request:0};
 const el=id=>document.getElementById(id),esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>typeof v==='number'&&Number.isFinite(v);
 const val=(v,d=2)=>num(v)?v.toLocaleString('en-CA',{maximumFractionDigits:d}):'Unavailable';
@@ -20,39 +20,60 @@ function freshness(x,now=Date.now()){
  return {age,open,live,status:!coverage?'SESSION UNVERIFIED — no live signal':!open?'MARKET CLOSED — research only':live?'RECENT MINUTE BAR — entitlement unverified':'STALE DATA — NO VALIDATED LIVE TRADE SIGNAL'};
 }
 function classification(x){return (x.technical_plan||x.decision)?.classification==='AVOID'?'AVOID':'WAIT'}
-function tickerButtons(){const symbols=Object.keys(state.feed.tickers).filter(k=>!state.feed.tickers[k].error);el('tickers').innerHTML=symbols.map(s=>'<option value="'+esc(s)+'"></option>').join('');el('chips').innerHTML=symbols.map(s=>'<button class="chip" data-symbol="'+esc(s)+'">'+esc(s)+'</button>').join('');document.querySelectorAll('[data-symbol]').forEach(b=>b.onclick=()=>selectTicker(b.dataset.symbol,true,!el('archive-mode').checked));}
+function tickerButtons(){const symbols=[...new Set([...Object.keys(state.feed.tickers).filter(k=>!state.feed.tickers[k].error),...Object.keys(state.liveTickers)])];el('tickers').innerHTML=symbols.map(s=>'<option value="'+esc(s)+'"></option>').join('');el('chips').innerHTML=symbols.map(s=>'<button class="chip" data-symbol="'+esc(s)+'">'+esc(s)+'</button>').join('');document.querySelectorAll('[data-symbol]').forEach(b=>b.onclick=()=>selectTicker(b.dataset.symbol,!el('archive-mode').checked,!el('archive-mode').checked));}
 function notify(message,bad=false){el('status').className='notice '+(bad?'warn':'');el('status').textContent=message;}
-async function fetchJSON(url,timeout=180000){const c=new AbortController();const timer=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal,headers:url.includes('/api/')&&el('access-token')?.value?{Authorization:'Bearer '+el('access-token').value}:{}});const data=await r.json();if(!r.ok){const e=Error(data.detail||'HTTP '+r.status);e.status=r.status;throw e}return data}finally{clearTimeout(timer)}}
+async function fetchJSON(url,timeout=180000){const c=new AbortController();const timer=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal,headers:url.includes('/api/')&&el('access-token')?.value?{Authorization:'Bearer '+el('access-token').value}:{}});let data;try{data=await r.json()}catch{const e=Error('Backend returned a non-JSON response (HTTP '+r.status+')');e.status=r.ok?503:r.status;throw e}if(!r.ok){const missing=Object.entries(data.timeframe_status||{}).filter(([,v])=>v.freshness!=='LATEST_COMPLETED').map(([tf])=>tf);const e=Error((typeof data.detail==='string'?data.detail:'HTTP '+r.status)+(missing.length?' Missing current candles: '+missing.join(', '):''));e.status=r.status;throw e}return data}finally{clearTimeout(timer)}}
 async function analyzeWithRetry(t,id,background=false){
  for(let attempt=0;attempt<3;attempt++){
-  try{return await fetchJSON(apiBase()+'/api/analyze?symbol='+encodeURIComponent(t)+'&require_fresh=true'+(background?'&request_research=true':''),60000)}
-  catch(e){if(id!==state.request||attempt===2||![undefined,502,503,504].includes(e.status))throw e;
-   notify('Backend or provider unavailable. Retrying '+t+' ('+(attempt+1)+'/2)…');
-   await new Promise(r=>setTimeout(r,3000*(attempt+1)));}
+  try{return await fetchJSON(apiBase()+'/api/analyze?symbol='+encodeURIComponent(t)+'&require_fresh=true'+(background?'&request_research=true':''),90000)}
+  catch(e){if(id!==state.request||attempt===2||(![undefined,502,503,504].includes(e.status)&&!(e.status===409&&attempt===0)))throw e;
+   notify('Current data not ready. Retrying '+t+' ('+(attempt+1)+'/2)…');
+   await new Promise(r=>setTimeout(r,e.status===409?10000:3000*(attempt+1)));if(id!==state.request)throw Error('Ticker changed; old request discarded');}
  }
 }
 function apiBase(){return state.config.same_origin_api?'':state.config.api_url?.replace(/\/$/,'')}
-async function selectTicker(raw,fetchNew=true,background=false){
- const id=++state.request;let t=String(raw||'').trim().toUpperCase();if(t.startsWith('TSX:'))t=t.slice(4)+'.TO';t=t.replace(/^(NYSE|NASDAQ):/,'');
+async function selectTicker(raw,fetchNew=true,background=false,refreshOnly=false){
+ let t=String(raw||'').trim().toUpperCase();if(t.startsWith('TSX:'))t=t.slice(4)+'.TO';t=t.replace(/^(NYSE|NASDAQ):/,'');
  if(!/^[A-Z0-9^][A-Z0-9.^=_-]{0,19}$/.test(t)){notify('Enter a valid US or Canadian symbol, such as NVDA or RY.TO.',true);return}
- el('ticker').value=t;const enabled=state.config.same_origin_api||!!state.config.api_url;
- if(!enabled&&fetchNew&&!el('archive-mode')?.checked){state.ticker=t;renderUnavailable('The live Python backend is not connected. No current price, trend or trading levels can be verified for '+t+'.');return;}
- if(enabled&&fetchNew&&state.config.personal_access_required&&!el('access-token')?.value){notify('Enter your personal KRATOS access token above, then press Analyze. Use the separately configured backend access token; never enter a financial provider key.',true);el('access-token')?.focus();return;}
- if(enabled&&fetchNew){state.ticker=null;el('dashboard').hidden=true;el('intro').hidden=false;el('intro').textContent='Requesting new research for '+t+'…';el('analyze').disabled=true;el('analyze').textContent='Analyzing…';notify('Analyzing '+t+'… The free server may take about a minute to wake up. Keep this page open.');
-  try{const response=await analyzeWithRetry(t,id,background);if(id!==state.request)return;if(response.ticker?.ticker!==t)throw Error('Backend returned a different ticker; result rejected.');if(response.research_request){
-    const same=state.tickets[t]?.session===response.ticker.last_closed_bar_date;
-    state.tickets[t]={...(same?state.tickets[t]:{}),session:response.ticker.last_closed_bar_date,status:response.research_request};
-    try{sessionStorage.setItem('kratos-selected-research',t)}catch{}
-   }const prior=state.feed.tickers[t];response.ticker.data_changed=prior?.data_version&&response.ticker.data_version?prior.data_version!==response.ticker.data_version:null;state.feed.tickers[t]=response.ticker;}
-  catch(e){if(id!==state.request)return;state.ticker=null;el('dashboard').hidden=true;el('intro').hidden=false;el('intro').textContent='No new result. Retry when the provider or backend is available.';notify('On-demand analysis failed: '+e.message,true);return}
-  finally{if(id===state.request){el('analyze').disabled=false;el('analyze').textContent='Analyze →'}}
+ const id=++state.request;state.selectedTicker=t;el('ticker').value=t;
+ try{sessionStorage.setItem('kratos-selected-research',t)}catch{}
+ const archive=!!el('archive-mode')?.checked,enabled=state.config.same_origin_api||!!state.config.api_url;
+ state.busy=false;el('analyze').disabled=false;el('analyze').textContent='Analyze →';
+ if(archive&&!fetchNew){
+  state.ticker=null;
+  let x=state.feed.tickers[t];
+  if(!x){try{await loadFeed()}catch{}if(id!==state.request)return;x=state.feed.tickers[t]}
+  if(!x||x.error){el('dashboard').hidden=true;el('intro').hidden=false;el('intro').textContent='No dated archive for '+t+'. Turn off archive mode to request current analysis.';notify(x?.error||t+' has no published snapshot. No analysis has been invented.',true);return}
+  state.ticker=t;el('dashboard').hidden=false;el('intro').hidden=true;render();return;
  }
- const x=state.feed.tickers[t];if(!x||x.error){state.ticker=null;el('dashboard').hidden=true;el('intro').hidden=false;el('intro').textContent=enabled?'No valid result returned.':(state.config.hosting_reason||'On-demand backend unavailable. Only explicitly dated archived research is available.');notify(x?.error||t+' has no published snapshot. No analysis has been invented.',true);return}
- state.ticker=t;el('dashboard').hidden=false;el('intro').hidden=true;render();
- if(fetchNew&&enabled&&currentResult(x)&&!el('archive-mode')?.checked){loadEngines(t,id);restoreRequested(t,id);if(state.tickets[t])loadRequested(t,id);}
+ if(!enabled){state.ticker=null;renderUnavailable('The live Python backend is not connected. No current price, trend or trading levels can be verified for '+t+'.');return;}
+ if(!fetchNew){state.ticker=null;renderUnavailable('Current analysis must be requested from the backend for '+t+'.');return}
+ if(state.config.personal_access_required&&!el('access-token')?.value){state.ticker=null;renderUnavailable('Enter your personal KRATOS access token above, then press Analyze. Never enter a financial provider key.');el('access-token')?.focus();return;}
+ state.ticker=null;state.busy=true;state.lastAttempt=Date.now();el('dashboard').hidden=true;el('intro').hidden=false;el('intro').textContent='Requesting current market analysis for '+t+'…';el('analyze').disabled=true;el('analyze').textContent='Analyzing…';notify('Analyzing '+t+' from the market-data provider. The free backend may need to wake up.');
+ try{
+  const response=await analyzeWithRetry(t,id,background);
+  if(id!==state.request)return;
+  if(response.ticker?.ticker!==t)throw Error('Backend returned a different ticker; result rejected.');
+  if(response.research_request){const same=state.tickets[t]?.session===response.ticker.last_closed_bar_date;state.tickets[t]={...(same?state.tickets[t]:{}),session:response.ticker.last_closed_bar_date,status:response.research_request};}
+  const prior=state.liveTickers[t];response.ticker.data_changed=prior?.data_version&&response.ticker.data_version?prior.data_version!==response.ticker.data_version:null;state.liveTickers[t]=response.ticker;
+  state.ticker=t;el('dashboard').hidden=false;el('intro').hidden=true;tickerButtons();render();
+  if(currentResult(response.ticker)&&!el('archive-mode')?.checked){
+   if(!refreshOnly||!state.engines[t]||Object.keys(state.engines[t]).length===0)loadEngines(t,id);
+   restoreRequested(t,id);if(state.tickets[t])loadRequested(t,id);
+  }
+ }catch(e){if(id!==state.request)return;state.ticker=null;renderUnavailable('On-demand analysis failed for '+t+': '+e.message+'. Automatic retry remains enabled while this page is visible.');}
+ finally{if(id===state.request){state.busy=false;el('analyze').disabled=false;el('analyze').textContent='Analyze →'}}
 }
-function render(){const x=state.feed.tickers[state.ticker];if(!x)return;
- if(!el('archive-mode')?.checked&&!currentResult(x)){renderUnavailable('Fresh analysis unavailable. Archived prices and trading levels are hidden.');return;}const t=x.technical||{},d=x.technical_plan||x.decision||{},f=freshness(x),m=v=>money(v,x.currency);let out='';
+function activeRecord(){return el('archive-mode')?.checked?state.feed.tickers[state.ticker]:state.liveTickers[state.ticker];}
+async function refreshCurrent(now=Date.now()){
+ if(document.hidden||state.busy||el('archive-mode')?.checked||!(state.config.same_origin_api||state.config.api_url)||!state.selectedTicker)return;
+ if(state.config.personal_access_required&&!el('access-token')?.value)return;
+ const interval=Math.max(1,Number(state.config.refresh_minutes)||5)*60000;
+ const wait=state.ticker&&currentResult(activeRecord()||{},now)?interval:60000;
+ if(now-state.lastAttempt>=wait)await selectTicker(state.selectedTicker,true,false,true);
+}
+function render(){const x=activeRecord();if(!x)return;
+ if(!el('archive-mode')?.checked&&!currentResult(x)){renderUnavailable('Fresh analysis unavailable for '+x.ticker+'. Archived prices and trading levels are hidden.');return;}const t=x.technical||{},d=x.technical_plan||x.decision||{},f=freshness(x),m=v=>money(v,x.currency);let out='';
  if(['openbb','qlib','tradingagents','vectorbt','lean'].includes(state.tab))out+=frameworkView(x);
  if(state.tab==='overview')out+=integratedView(x);
  const legacy=x.analysis_version!=='rules-v2.0.0';
@@ -113,7 +134,7 @@ function render(){const x=state.feed.tickers[state.ticker];if(!x)return;
   const experiments=state.research.experiments||{};
   out+=card('Historical walk-forward experiments — separate from forward observations',Object.entries(experiments).map(([symbol,horizons])=>Object.entries(horizons).map(([h,exp])=>'<h3>'+esc(symbol)+' · '+esc(h)+' sessions · '+esc(exp.data_start)+' to '+esc(exp.data_end)+'</h3><div style="overflow:auto"><table><thead><tr><th>Model</th><th>Samples</th><th>Return MAE</th><th>Skill vs no-change</th></tr></thead><tbody>'+Object.entries(exp.metrics).map(([name,metric])=>'<tr><td>'+esc(name)+'</td><td>'+esc(metric.samples)+'</td><td>'+esc(val(metric.mae_return*100,2))+' percentage points</td><td>'+esc(val(metric.mae_skill_vs_no_change*100,1))+'%</td></tr>').join('')+'</tbody></table></div><p class="hint">Positive skill means lower absolute error than no-change in this small historical sample. Negative means worse. No executable P&L, calibrated probabilities or production model promotion.</p>').join('')).join('')+'<a href="./data/research.json">Inspect all test predictions, actuals and methodology</a>');
  }
- if(state.tab==='watchlist')out+=card('Published coverage & alert status',line('Published symbols',Object.keys(state.feed.tickers).join(', '))+line('Backend on demand',state.config.same_origin_api||state.config.api_url?'Configured — any supported ticker':'Not deployed / configured')+line('Alerts','Not enabled; no email or web notifications sent')+'<p>This page checks the saved archive every 15 minutes. New public market-data publication is paused; personal analysis requires the protected backend.</p>');
+ if(state.tab==='watchlist')out+=card('Published coverage & alert status',line('Published symbols',Object.keys(state.feed.tickers).join(', '))+line('Backend on demand',state.config.same_origin_api||state.config.api_url?'Configured — any supported ticker':'Not deployed / configured')+line('Alerts','Not enabled; no email or web notifications sent')+'<p>Current mode requests fresh analysis automatically while this page is visible. Published snapshots remain separate historical records.</p>');
  out+=card('Source limitations',(x.warnings||[]).map(w=>'<div class="reason">'+esc(w)+'</div>').join('')||'No additional provider warnings.');el('view').innerHTML=out;
  if(el('run-paths'))el('run-paths').onclick=async()=>{const ticker=state.ticker;el('run-paths').disabled=true;try{state.paths[ticker]=await fetchJSON(apiBase()+'/api/paths?symbol='+encodeURIComponent(ticker));if(state.ticker===ticker)render()}catch(e){notify('Historical test unavailable: '+e.message,true);if(el('run-paths'))el('run-paths').disabled=false}};
  if(el('timeframe')){el('timeframe').onchange=e=>{state.tf=e.target.value;render()};el('barcount').onchange=e=>{state.bars=Number(e.target.value);render()};el('overlay').onchange=e=>{state.overlay=e.target.checked;render()};}
@@ -135,24 +156,28 @@ function candles(data,zones,plan){const rows=data.filter(r=>['open','high','low'
  const levels=[...(plan?.support||[]).slice(0,1).map(z=>({...z,side:'Support',color:'#67e2a9'})),...(plan?.resistance||[]).slice(0,1).map(z=>({...z,side:'Resistance',color:'#ffa1a1'}))].filter(z=>z.price>=low&&z.price<=high).map(z=>'<g><title>'+esc(z.side+' '+val(z.price)+' · '+z.kind)+'</title><line x1="40" x2="690" y1="'+y(z.price)+'" y2="'+y(z.price)+'" stroke="'+z.color+'" stroke-dasharray="5 4"/><text x="440" y="'+(y(z.price)-4)+'" fill="'+z.color+'">'+esc(z.side+' '+val(z.price))+'</text></g>').join('');
  return '<svg class="chart" viewBox="0 0 710 260" role="img" aria-label="Closed '+esc(state.tf)+' OHLC candles">'+ticks+overlay+bars+levels+'<text x="40" y="255">'+esc(rows[0].time.slice(0,10))+'</text><text x="590" y="255">'+esc(rows.at(-1).time.slice(0,10))+'</text></svg>';
 }
-async function loadFeed(){const feed=await fetchJSON('./data/snapshots.json',20000);if(!feed?.tickers)throw Error('Invalid snapshot file');try{const plans=await fetchJSON('./data/plans.json',10000);for(const [symbol,p] of Object.entries(plans)){const x=feed.tickers[symbol];if(x&&p.based_on_date===x.last_closed_bar_date&&p.source_retrieved_at===x.retrieved_at_utc)x.technical_plan=p;}}catch{}for(const [symbol,current] of Object.entries(state.feed.tickers)){const incoming=feed.tickers[symbol];if(!incoming||Date.parse(current.retrieved_at_utc)>Date.parse(incoming.retrieved_at_utc))feed.tickers[symbol]=current;}state.feed=feed;tickerButtons();}
+async function loadFeed(){const feed=await fetchJSON('./data/snapshots.json',20000);if(!feed?.tickers)throw Error('Invalid snapshot file');try{const plans=await fetchJSON('./data/plans.json',10000);for(const [symbol,p] of Object.entries(plans)){const x=feed.tickers[symbol];if(x&&p.based_on_date===x.last_closed_bar_date&&p.source_retrieved_at===x.retrieved_at_utc)x.technical_plan=p;}}catch{}state.feed=feed;tickerButtons();}
 async function boot(){
  for(const file of ['current-research.json','lean-latest.json','committee-latest.json'])fetchJSON('https://raw.githubusercontent.com/samin110597-create/kratos-stock-intelligence/main/site/data/'+file,20000).then(r=>{for(const [symbol,record] of Object.entries(r.tickers||{})){for(const [key,engine] of Object.entries(record.engines||{})){if(!['operational','operational_historical'].includes(engine.status))continue;rememberResearch(symbol,key,record);}}if(state.ticker)render()}).catch(()=>{});
 
 fetchJSON('./data/frameworks.json',20000).then(r=>{state.frameworks=r;if(state.ticker)render()}).catch(()=>{});fetchJSON('./data/research.json',10000).then(r=>{state.research=r;if(state.ticker&&state.tab==='accuracy')render()}).catch(()=>{});try{state.config=await fetchJSON('./config.json',10000)}catch{state.config={}};
  if(el('personal-access'))el('personal-access').hidden=!state.config.personal_access_required;
  el('connection').textContent=state.config.same_origin_api||state.config.api_url?'On-demand Python analysis enabled. Any supported US/TSX ticker can be requested.':(state.config.hosting_reason||'Historical archive · Python hosting not connected');
- try{await loadFeed()}catch(e){notify('Historical archive unavailable; on-demand search remains available.',true)}
+ const archiveLoad=loadFeed().catch(()=>{});
  let previousSymbol=null;try{previousSymbol=sessionStorage.getItem('kratos-selected-research')}catch{}
  const chosen=new URLSearchParams(location.search).get('ticker')||previousSymbol;
- const first=chosen||Object.keys(state.feed.tickers).find(k=>!state.feed.tickers[k].error)||'NVDA';
- await selectTicker(first,!!(state.config.same_origin_api||state.config.api_url),!!chosen);
+ const enabled=!!(state.config.same_origin_api||state.config.api_url);
+ if(!enabled)await archiveLoad;
+ const first=chosen||'NVDA';
+ await selectTicker(first,enabled,false);
 }
-if(el('archive-mode'))el('archive-mode').onchange=()=>{if(state.ticker)selectTicker(state.ticker,!el('archive-mode').checked)};
+if(el('archive-mode'))el('archive-mode').onchange=()=>selectTicker(state.selectedTicker||el('ticker').value||'NVDA',!el('archive-mode').checked,false);
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;if(state.ticker)render()});
-el('search').onsubmit=e=>{e.preventDefault();selectTicker(el('ticker').value,true,!el('archive-mode').checked)};
-setInterval(async()=>{if(document.hidden)return;try{if(state.ticker&&(state.config.same_origin_api||state.config.api_url))await selectTicker(state.ticker,true,!!state.tickets[state.ticker]&&!state.tickets[state.ticker].saved);else{await loadFeed();if(state.ticker)render()}}catch(e){notify('Snapshot refresh failed: '+e.message,true)}},900000);
+el('search').onsubmit=e=>{e.preventDefault();selectTicker(el('ticker').value,!el('archive-mode').checked,!el('archive-mode').checked)};
+setInterval(()=>refreshCurrent().catch(()=>{}),60000);
 setInterval(()=>{if(state.ticker&&!document.hidden)render()},60000);
+document.querySelectorAll('[data-companion]').forEach(button=>button.onclick=()=>{const frame=el('companion-frame');frame.src=button.dataset.companion;frame.title=button.textContent.trim();frame.hidden=false;});
+if(el('close-companion'))el('close-companion').onclick=()=>{const frame=el('companion-frame');frame.hidden=true;frame.removeAttribute('src');};
 boot();
 
 function frameworkView(x){
