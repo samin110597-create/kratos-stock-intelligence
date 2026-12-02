@@ -1,0 +1,16 @@
+{
+  "symbol": "AMD",
+  "forecast_recorded_at_utc": "2026-12-01T11:07:38.483111+00:00",
+  "reference_session": "2026-11-30",
+  "outcome_session": "2026-12-01",
+  "predicted_return": -0.0007895082950798806,
+  "actual_close_return": 0.08396842659833292,
+  "absolute_error": 0.08475793489341281,
+  "no_change_absolute_error": 0.08396842659833292,
+  "direction_correct": false,
+  "evaluated_at_utc": "2026-12-02T17:46:03.657275+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "74e51c5b73e5b6af085d30d48198ca90dceb7de4e98aa9664a12a5711f7b73be",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-02T17:46:00.144009+00:00"
+}
