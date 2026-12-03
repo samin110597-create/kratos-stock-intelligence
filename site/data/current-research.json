@@ -3,10 +3,10 @@
     "NVDA": {
       "symbol": "NVDA",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:45:09.732360+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "89b130ab9883e15ef40fbe9d35e8802c1f42439665ad9afab354e0ed5f4513b5",
-      "calculated_at_utc": "2026-12-02T17:45:15.550826+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:43:36.828997+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "fbfbc4514b32b898e7841d29b47d2c1db019183e9f2968502fc3fb4af8d9e138",
+      "calculated_at_utc": "2026-12-03T21:43:43.747492+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -15,8 +15,8 @@
           "total_return": 0.2151421124587543,
           "max_drawdown": -0.46096629844173953,
           "closed_trades": 13,
-          "buy_hold_price_return": 2.4425401878078383,
-          "bar_count": 751,
+          "buy_hold_price_return": 2.3085039085351067,
+          "bar_count": 753,
           "win_rate": 0.46153846153846156,
           "equity": [
             {
@@ -3022,6 +3022,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 12151.42112458754
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 12151.42112458754
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 12151.42112458754
             }
           ],
           "assumptions": {
@@ -3047,42 +3055,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              -0.05475859841677249,
-              -0.023074008958485007,
-              0.008746354017314818,
-              7.261286645581668e-05
+              -0.05521527169244529,
+              -0.022615316958622098,
+              0.005168617612852461,
+              0.00039811781637792834
             ],
-            "intercept": 0.0022343214465353678,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.0022625722696562873,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.002959535468771068,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": 0.003079958851512423,
             "horizon": "next completed trading session close",
-            "reference_close": 156.6699981689453,
+            "reference_close": 150.57000732421875,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.02283331395392611,
-              "return_rmse": 0.03274578458512488,
-              "skill_vs_no_change": -0.002712483786060149,
-              "direction_accuracy": 0.5253256150506512
+              "test_samples": 693,
+              "return_mae": 0.022835179480278828,
+              "return_rmse": 0.032727943203511384,
+              "skill_vs_no_change": -0.003199250552999411,
+              "direction_accuracy": 0.5238095238095238
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.023262371521525344,
-              "return_rmse": 0.033270158423739746,
-              "skill_vs_no_change": -0.02155431200962643,
-              "direction_accuracy": 0.49782923299565845
+              "test_samples": 693,
+              "return_mae": 0.023285648708368273,
+              "return_rmse": 0.033268000907754045,
+              "skill_vs_no_change": -0.022989346462112037,
+              "direction_accuracy": 0.4963924963924964
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.022771546503252523,
-              "return_rmse": 0.032677572124303556,
+              "test_samples": 693,
+              "return_mae": 0.022762356997068387,
+              "return_rmse": 0.03265371882954372,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -3178,19 +3186,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.04209412275151545,
-              "no_change_mae": 0.04105674043081666,
-              "direction_accuracy": 0.3548387096774194
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.04096597705961404,
+              "no_change_mae": 0.039755567229582296,
+              "direction_accuracy": 0.3333333333333333
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.02283331395392611,
-          "no_change_mae": 0.022771546503252523,
-          "skill_vs_no_change": -0.002712483786060149,
-          "direction_accuracy": 0.5253256150506512,
+          "test_samples": 693,
+          "return_mae": 0.022835179480278828,
+          "no_change_mae": 0.022762356997068387,
+          "skill_vs_no_change": -0.003199250552999411,
+          "direction_accuracy": 0.5238095238095238,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -7334,8 +7342,20 @@
             },
             {
               "asof": "2026-11-30T05:00:00",
-              "predicted_return": -0.003704712523292375,
+              "predicted_return": -0.0037047125232923758,
               "actual_return": 0.027007505963730694,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.0026655787535681276,
+              "actual_return": -0.03159505333563839,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": 0.005119093695816497,
+              "actual_return": -0.007579711885260965,
               "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
@@ -7364,10 +7384,10 @@
     "GOOG": {
       "symbol": "GOOG",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:45:25.046023+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "2a15687f7acfe1165a693cacb685d624b4ef30b545dab4f8838f81bca655f4b6",
-      "calculated_at_utc": "2026-12-02T17:45:28.490345+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:43:53.503545+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "e5c10c0f5510704614e03187347e2fcf31d4f511db0173c5c1c037bb05f5af1a",
+      "calculated_at_utc": "2026-12-03T21:43:58.351753+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -7376,8 +7396,8 @@
           "total_return": 0.9003511270437639,
           "max_drawdown": -0.25986640354518364,
           "closed_trades": 9,
-          "buy_hold_price_return": 1.2705350609884305,
-          "bar_count": 751,
+          "buy_hold_price_return": 1.2027097870240842,
+          "bar_count": 753,
           "win_rate": 0.4444444444444444,
           "equity": [
             {
@@ -10383,6 +10403,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 19003.511270437637
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 19003.511270437637
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 19003.511270437637
             }
           ],
           "assumptions": {
@@ -10408,42 +10436,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              0.0037357406675675277,
-              -0.00215537588154081,
-              0.0048584118975140925,
-              -5.992141391396784e-05
+              0.0036496651761965698,
+              -0.0027738369177701923,
+              0.004350900425435196,
+              -0.00024114206609177072
             ],
-            "intercept": 0.0011478805229019878,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.0011183741255005313,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.00124250768597208,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": 0.0010883369233603446,
             "horizon": "next completed trading session close",
-            "reference_close": 296.6000061035156,
+            "reference_close": 287.739990234375,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.014161108469330422,
-              "return_rmse": 0.019956399362792823,
-              "skill_vs_no_change": 0.0012462066776155467,
-              "direction_accuracy": 0.5441389290882779
+              "test_samples": 693,
+              "return_mae": 0.014166453086061138,
+              "return_rmse": 0.019957293789867617,
+              "skill_vs_no_change": 0.0010304512569064839,
+              "direction_accuracy": 0.5425685425685426
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.014340745470207864,
-              "return_rmse": 0.02016582680440796,
-              "skill_vs_no_change": -0.011423220750044427,
-              "direction_accuracy": 0.5238784370477568
+              "test_samples": 693,
+              "return_mae": 0.014349275390025165,
+              "return_rmse": 0.02016956953554623,
+              "skill_vs_no_change": -0.01186154883525603,
+              "direction_accuracy": 0.5223665223665224
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.014178778157350542,
-              "return_rmse": 0.019935282715725033,
+              "test_samples": 693,
+              "return_mae": 0.014181065983327933,
+              "return_rmse": 0.019933819863074055,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -10539,19 +10567,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.021619179842535714,
-              "no_change_mae": 0.021391850536765657,
-              "direction_accuracy": 0.45161290322580644
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.021279412468231975,
+              "no_change_mae": 0.02100273898050816,
+              "direction_accuracy": 0.42424242424242425
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.014161108469330422,
-          "no_change_mae": 0.014178778157350542,
-          "skill_vs_no_change": 0.0012462066776155467,
-          "direction_accuracy": 0.5441389290882779,
+          "test_samples": 693,
+          "return_mae": 0.014166453086061138,
+          "no_change_mae": 0.014181065983327933,
+          "skill_vs_no_change": 0.0010304512569064839,
+          "direction_accuracy": 0.5425685425685426,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -14698,6 +14726,18 @@
               "predicted_return": 0.001072134792761871,
               "actual_return": 0.016519320530481663,
               "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.0010879196676045902,
+              "actual_return": -0.027343276137055006,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": 0.0009950969484094046,
+              "actual_return": -0.0025997435799789415,
+              "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
           "limitations": [
@@ -14725,10 +14765,10 @@
     "RY.TO": {
       "symbol": "RY.TO",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:45:29.787619+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "b2d0c5090e6a134fa5601c40bffeaf85e77d6129de1c9767754a91938c96f190",
-      "calculated_at_utc": "2026-12-02T17:45:34.701879+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:43:59.754064+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "d7b196cd4450c5e4d2af6ce9e8ffc8a3f89450d55bbf0999689eb5938d0bde13",
+      "calculated_at_utc": "2026-12-03T21:44:05.756327+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -14737,8 +14777,8 @@
           "total_return": 0.6824597122592737,
           "max_drawdown": -0.10687149380974936,
           "closed_trades": 10,
-          "buy_hold_price_return": 1.1478296245087476,
-          "bar_count": 752,
+          "buy_hold_price_return": 1.1706287933411512,
+          "bar_count": 754,
           "win_rate": 0.6,
           "equity": [
             {
@@ -17748,6 +17788,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 16824.597122592742
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 16824.597122592742
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 16824.597122592742
             }
           ],
           "assumptions": {
@@ -17773,42 +17821,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              -0.003079300205341479,
-              -0.0007067646762793989,
-              -0.0010689168068475112,
-              0.00039952611224807106
+              -0.0032640360768099873,
+              -0.0008105464957418246,
+              -0.0010107517286414057,
+              4.417487039500351e-05
             ],
-            "intercept": 0.0009952119999042974,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.0010106089767370618,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.0010181865208038707,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": 0.0010060713939369168,
             "horizon": "next completed trading session close",
-            "reference_close": 264.7200012207031,
+            "reference_close": 267.5299987792969,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 692,
-              "return_mae": 0.0072991985377160165,
-              "return_rmse": 0.009945997862552021,
-              "skill_vs_no_change": 0.0003755799225146905,
-              "direction_accuracy": 0.5390173410404624
+              "test_samples": 694,
+              "return_mae": 0.007299918910698105,
+              "return_rmse": 0.009942593674797915,
+              "skill_vs_no_change": 0.0003933989102871127,
+              "direction_accuracy": 0.5389048991354467
             },
             "Qlib ordinary least squares": {
-              "test_samples": 692,
-              "return_mae": 0.007497882598311356,
-              "return_rmse": 0.010105372540107509,
-              "skill_vs_no_change": -0.026834179864811736,
-              "direction_accuracy": 0.5
+              "test_samples": 694,
+              "return_mae": 0.007496413411220919,
+              "return_rmse": 0.010101159953239531,
+              "skill_vs_no_change": -0.02651336569946472,
+              "direction_accuracy": 0.5014409221902018
             },
             "No-change baseline": {
-              "test_samples": 692,
-              "return_mae": 0.00730194100015106,
-              "return_rmse": 0.009972781904728131,
+              "test_samples": 694,
+              "return_mae": 0.007302791821042557,
+              "return_rmse": 0.009970843640651017,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -17904,19 +17952,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 32,
-              "return_mae": 0.010174829250452044,
-              "no_change_mae": 0.009874881338757947,
-              "direction_accuracy": 0.375
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 34,
+              "return_mae": 0.01002037858645488,
+              "no_change_mae": 0.009740898662919288,
+              "direction_accuracy": 0.38235294117647056
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 692,
-          "return_mae": 0.0072991985377160165,
-          "no_change_mae": 0.00730194100015106,
-          "skill_vs_no_change": 0.0003755799225146905,
-          "direction_accuracy": 0.5390173410404624,
+          "test_samples": 694,
+          "return_mae": 0.007299918910698105,
+          "no_change_mae": 0.007302791821042557,
+          "skill_vs_no_change": 0.0003933989102871127,
+          "direction_accuracy": 0.5389048991354467,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -22069,6 +22117,18 @@
               "predicted_return": 0.001010544025554049,
               "actual_return": -0.014958655800225151,
               "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.0010760726749488823,
+              "actual_return": 0.012919361634797788,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": 0.0009800569009478332,
+              "actual_return": -0.00227499006420373,
+              "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
           "limitations": [
@@ -22096,20 +22156,20 @@
     "AAPL": {
       "symbol": "AAPL",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:45:35.998628+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "57121f1f9c56e631140e1f67a9f5b934aa56039edc69596d33b0599ee0145ebf",
-      "calculated_at_utc": "2026-12-02T17:45:39.452792+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:44:07.149733+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "3c86cde76a6b4ca7bf998a7dd874557b86cc2198ca3d23f9df021e0292b118f8",
+      "calculated_at_utc": "2026-12-03T21:44:11.729425+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
           "version": "0.28.2",
           "method": "Fixed 10/30-day moving-average crossover; next-session open execution",
-          "total_return": 0.258962798850326,
+          "total_return": 0.2434045713991827,
           "max_drawdown": -0.2923052230742642,
           "closed_trades": 12,
-          "buy_hold_price_return": 0.8539302962571782,
-          "bar_count": 751,
+          "buy_hold_price_return": 0.831019476927112,
+          "bar_count": 753,
           "win_rate": 0.3333333333333333,
           "equity": [
             {
@@ -25115,6 +25175,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 12589.62798850326
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 12581.024703242714
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 12434.045713991827
             }
           ],
           "assumptions": {
@@ -25140,42 +25208,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              0.008056172331287031,
-              -0.010990309850227266,
-              0.005999652301038328,
-              -0.00986644497455997
+              0.008069487436662423,
+              -0.010920772275123834,
+              0.006042673927201099,
+              -0.009835403454545378
             ],
-            "intercept": 0.001052630644910415,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.0010315101156192323,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.0009691711131682748,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": 0.0014003699476297926,
             "horizon": "next completed trading session close",
-            "reference_close": 351.19000244140625,
+            "reference_close": 346.8500061035156,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.011801231139590102,
-              "return_rmse": 0.017473398516700888,
-              "skill_vs_no_change": 0.0059940160865527,
-              "direction_accuracy": 0.5513748191027497
+              "test_samples": 693,
+              "return_mae": 0.011788264487481524,
+              "return_rmse": 0.017455198803827284,
+              "skill_vs_no_change": 0.005711070078694536,
+              "direction_accuracy": 0.5497835497835498
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.0119531811658052,
-              "return_rmse": 0.01761300663552312,
-              "skill_vs_no_change": -0.006804583782143547,
-              "direction_accuracy": 0.5195369030390738
+              "test_samples": 693,
+              "return_mae": 0.011938280702533508,
+              "return_rmse": 0.017594277558947956,
+              "skill_vs_no_change": -0.00694214635475765,
+              "direction_accuracy": 0.5180375180375181
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.011872394462987147,
-              "return_rmse": 0.017486297412312515,
+              "test_samples": 693,
+              "return_mae": 0.011855974790360508,
+              "return_rmse": 0.01746670436449591,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -25271,19 +25339,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.012078666288758883,
-              "no_change_mae": 0.011986230345549095,
-              "direction_accuracy": 0.41935483870967744
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.01178955234301392,
+              "no_change_mae": 0.011634518075991982,
+              "direction_accuracy": 0.3939393939393939
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.011801231139590102,
-          "no_change_mae": 0.011872394462987147,
-          "skill_vs_no_change": 0.0059940160865527,
-          "direction_accuracy": 0.5513748191027497,
+          "test_samples": 693,
+          "return_mae": 0.011788264487481524,
+          "no_change_mae": 0.011855974790360508,
+          "skill_vs_no_change": 0.005711070078694536,
+          "direction_accuracy": 0.5497835497835498,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -29427,8 +29495,20 @@
             },
             {
               "asof": "2026-11-30T05:00:00",
-              "predicted_return": 0.0005718192575440476,
+              "predicted_return": 0.0005718192575440475,
               "actual_return": -0.007937846210716804,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.0009998125273907993,
+              "actual_return": -0.0006833629451482581,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": 0.001250804044829735,
+              "actual_return": -0.011682592850565165,
               "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
@@ -29457,10 +29537,10 @@
     "MSFT": {
       "symbol": "MSFT",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:45:40.802967+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "37672b7b04d9a9873777baeac77374a746004c9b0cce4f5ea0d10c6a45d8b781",
-      "calculated_at_utc": "2026-12-02T17:45:44.283180+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:44:13.207015+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "51c6a7f3501a89b5172b24182d056e3da7732e1b20587ba030dc0fa963d79d08",
+      "calculated_at_utc": "2026-12-03T21:44:17.735186+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -29469,8 +29549,8 @@
           "total_return": 0.07449479538856012,
           "max_drawdown": -0.2712246103987265,
           "closed_trades": 16,
-          "buy_hold_price_return": 0.28802073085438296,
-          "bar_count": 751,
+          "buy_hold_price_return": 0.26540057109882786,
+          "bar_count": 753,
           "win_rate": 0.3125,
           "equity": [
             {
@@ -32476,6 +32556,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 10744.947953885601
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 10744.947953885601
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 10744.947953885601
             }
           ],
           "assumptions": {
@@ -32501,42 +32589,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              0.004355498020196332,
-              0.004534612094536658,
-              0.0003274756736075005,
-              -0.0005500438708412811
+              0.004174177454248727,
+              0.004699547568832279,
+              0.00031045218188002907,
+              -7.584237932961699e-05
             ],
-            "intercept": 0.0004659341959481967,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.00043921055271665065,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.00024841950602639683,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": 0.00014817287751841667,
             "horizon": "next completed trading session close",
-            "reference_close": 475.4599914550781,
+            "reference_close": 467.1099853515625,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.011737688869495295,
-              "return_rmse": 0.017306161360711093,
-              "skill_vs_no_change": -0.0036866600060621035,
-              "direction_accuracy": 0.507959479015919
+              "test_samples": 693,
+              "return_mae": 0.011735759730109426,
+              "return_rmse": 0.017298396589128993,
+              "skill_vs_no_change": -0.0036863036257295256,
+              "direction_accuracy": 0.5079365079365079
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.01194585935684138,
-              "return_rmse": 0.01752895965965198,
-              "skill_vs_no_change": -0.021487263129836398,
-              "direction_accuracy": 0.467438494934877
+              "test_samples": 693,
+              "return_mae": 0.011943957197361249,
+              "return_rmse": 0.017521352183181228,
+              "skill_vs_no_change": -0.02149213393717475,
+              "direction_accuracy": 0.4675324675324675
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.011694574947747538,
-              "return_rmse": 0.017242536905275312,
+              "test_samples": 693,
+              "return_mae": 0.011692657046046174,
+              "return_rmse": 0.017234255420534778,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -32632,19 +32720,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.015902528787950693,
-              "no_change_mae": 0.01569887696737994,
-              "direction_accuracy": 0.41935483870967744
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.01560960232033498,
+              "no_change_mae": 0.015415916060764473,
+              "direction_accuracy": 0.42424242424242425
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.011737688869495295,
-          "no_change_mae": 0.011694574947747538,
-          "skill_vs_no_change": -0.0036866600060621035,
-          "direction_accuracy": 0.507959479015919,
+          "test_samples": 693,
+          "return_mae": 0.011735759730109426,
+          "no_change_mae": 0.011692657046046174,
+          "skill_vs_no_change": -0.0036863036257295256,
+          "direction_accuracy": 0.5079365079365079,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -36791,6 +36879,18 @@
               "predicted_return": 0.0005815209110952441,
               "actual_return": -0.024096922121923714,
               "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.00036043144932732234,
+              "actual_return": 0.0022715204417904644,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": 0.0004388715774606733,
+              "actual_return": -0.01978852357465899,
+              "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
           "limitations": [
@@ -36818,10 +36918,10 @@
     "AMZN": {
       "symbol": "AMZN",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:45:45.565998+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "96bc7f577d9b246b1f115d4ad93820635bd4fd85dabd5c4a8696fa735511e2ac",
-      "calculated_at_utc": "2026-12-02T17:45:49.305556+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:44:19.184100+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "daf14881a8986f44af79df8d959e01c101d95d11a94c6203f3afbe44c73b6181",
+      "calculated_at_utc": "2026-12-03T21:44:23.725219+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -36830,8 +36930,8 @@
           "total_return": -0.15993292255686664,
           "max_drawdown": -0.44721049769760146,
           "closed_trades": 15,
-          "buy_hold_price_return": 0.8122066944409503,
-          "bar_count": 751,
+          "buy_hold_price_return": 0.7866611800762602,
+          "bar_count": 753,
           "win_rate": 0.26666666666666666,
           "equity": [
             {
@@ -39837,6 +39937,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 8400.670774431333
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 8400.670774431333
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 8400.670774431333
             }
           ],
           "assumptions": {
@@ -39862,42 +39970,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              0.008416355897161651,
-              0.0026612058613749213,
-              0.0008001900638897248,
-              -0.018354464988494985
+              0.008457748525809276,
+              0.0023822591058136867,
+              0.0006116420682368362,
+              -0.018247577196440407
             ],
-            "intercept": 0.0010781766707544079,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.00106003711427264,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.0010858385528455415,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": 0.0011630232485026419,
             "horizon": "next completed trading session close",
-            "reference_close": 262.4800109863281,
+            "reference_close": 258.7799987792969,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.015011174043666118,
-              "return_rmse": 0.020861028312418085,
-              "skill_vs_no_change": -0.00456696640039711,
-              "direction_accuracy": 0.507959479015919
+              "test_samples": 693,
+              "return_mae": 0.014991104794013076,
+              "return_rmse": 0.020838785097124564,
+              "skill_vs_no_change": -0.004755858837081073,
+              "direction_accuracy": 0.5064935064935064
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.01520907570267684,
-              "return_rmse": 0.02119918034022125,
-              "skill_vs_no_change": -0.017810798539022565,
-              "direction_accuracy": 0.5050651230101303
+              "test_samples": 693,
+              "return_mae": 0.015190225440202121,
+              "return_rmse": 0.021176953425818025,
+              "skill_vs_no_change": -0.018101615445611285,
+              "direction_accuracy": 0.5036075036075036
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.014942930183594164,
-              "return_rmse": 0.02081546587628945,
+              "test_samples": 693,
+              "return_mae": 0.014920146682562266,
+              "return_rmse": 0.02079226710406888,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -39993,19 +40101,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.02206341991539597,
-              "no_change_mae": 0.022264375499518728,
-              "direction_accuracy": 0.5483870967741935
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.021214556831971203,
+              "no_change_mae": 0.02134219801930799,
+              "direction_accuracy": 0.5151515151515151
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.015011174043666118,
-          "no_change_mae": 0.014942930183594164,
-          "skill_vs_no_change": -0.00456696640039711,
-          "direction_accuracy": 0.507959479015919,
+          "test_samples": 693,
+          "return_mae": 0.014991104794013076,
+          "no_change_mae": 0.014920146682562266,
+          "skill_vs_no_change": -0.004755858837081073,
+          "direction_accuracy": 0.5064935064935064,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -44152,6 +44260,18 @@
               "predicted_return": 0.0013098130731536194,
               "actual_return": 0.014454745664036261,
               "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.0010281584605408198,
+              "actual_return": -3.813534443020128e-05,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": 0.000989305465150492,
+              "actual_return": -0.014058758807652949,
+              "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
           "limitations": [
@@ -44179,10 +44299,10 @@
     "META": {
       "symbol": "META",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:45:50.603040+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "6868d6262d89c3a640b74c68e184c0b830181114a802e84baf0b584e45c9f828",
-      "calculated_at_utc": "2026-12-02T17:45:54.080069+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:44:25.138241+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "7aa816bc53963e409b164337e1a865109ffd3bb85b46b19969f30b400aa6585b",
+      "calculated_at_utc": "2026-12-03T21:44:29.632544+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -44191,8 +44311,8 @@
           "total_return": -0.30753120499647146,
           "max_drawdown": -0.4697434263936914,
           "closed_trades": 15,
-          "buy_hold_price_return": 1.0247796792326072,
-          "bar_count": 751,
+          "buy_hold_price_return": 0.9608462949444592,
+          "bar_count": 753,
           "win_rate": 0.4,
           "equity": [
             {
@@ -47198,6 +47318,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 6924.687950035285
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 6924.687950035285
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 6924.687950035285
             }
           ],
           "assumptions": {
@@ -47223,42 +47351,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              -0.013607162545589543,
-              0.0028410149787273732,
-              -0.0033196345069460985,
-              -0.006466541370860411
+              -0.013298811861436234,
+              0.0017094081687015887,
+              -0.003718318619997808,
+              -0.006278052743152779
             ],
-            "intercept": 0.0012894618559712908,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.0012564796236899413,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.0007890297454023321,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": 0.0014735990952882874,
             "horizon": "next completed trading session close",
-            "reference_close": 647.969970703125,
+            "reference_close": 627.510009765625,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.016845115833484206,
-              "return_rmse": 0.024272840959711696,
-              "skill_vs_no_change": -0.01008754245209964,
-              "direction_accuracy": 0.5209840810419681
+              "test_samples": 693,
+              "return_mae": 0.01684465657979794,
+              "return_rmse": 0.02426511270324059,
+              "skill_vs_no_change": -0.01020889615884113,
+              "direction_accuracy": 0.5194805194805194
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.01723048151675279,
-              "return_rmse": 0.02473183015715628,
-              "skill_vs_no_change": -0.03319531326269809,
-              "direction_accuracy": 0.4905933429811867
+              "test_samples": 693,
+              "return_mae": 0.0172292158089486,
+              "return_rmse": 0.024724058554317658,
+              "skill_vs_no_change": -0.03327170854374306,
+              "direction_accuracy": 0.48917748917748916
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.01667688702762418,
-              "return_rmse": 0.024090728942483486,
+              "test_samples": 693,
+              "return_mae": 0.016674429064965742,
+              "return_rmse": 0.024081477740417915,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -47354,19 +47482,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.023033525840654736,
-              "no_change_mae": 0.02262110824325083,
-              "direction_accuracy": 0.41935483870967744
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.022648826361293332,
+              "no_change_mae": 0.02220923519617355,
+              "direction_accuracy": 0.3939393939393939
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.016845115833484206,
-          "no_change_mae": 0.01667688702762418,
-          "skill_vs_no_change": -0.01008754245209964,
-          "direction_accuracy": 0.5209840810419681,
+          "test_samples": 693,
+          "return_mae": 0.01684465657979794,
+          "no_change_mae": 0.016674429064965742,
+          "skill_vs_no_change": -0.01020889615884113,
+          "direction_accuracy": 0.5194805194805194,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -51513,6 +51641,18 @@
               "predicted_return": 0.0010671539992220165,
               "actual_return": 0.022889798523370697,
               "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.0006635898999418064,
+              "actual_return": -0.0025772535544265063,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": 0.001057973029489966,
+              "actual_return": -0.029073152378524925,
+              "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
           "limitations": [
@@ -51540,10 +51680,10 @@
     "AVGO": {
       "symbol": "AVGO",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:45:55.404166+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "5c90cad0feab719a51b3598838bb24209a00b7f0600811dfbe07e08954e539a3",
-      "calculated_at_utc": "2026-12-02T17:45:58.892401+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:44:30.950501+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "dbf68b9be6a0d03ef65f580df11ebb4ca1adac0191e1a554b6f59f919d93e4ee",
+      "calculated_at_utc": "2026-12-03T21:44:35.445733+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -51552,8 +51692,8 @@
           "total_return": -0.2194818790306278,
           "max_drawdown": -0.45720656483290745,
           "closed_trades": 17,
-          "buy_hold_price_return": 2.6999033908969454,
-          "bar_count": 751,
+          "buy_hold_price_return": 2.7239301573985233,
+          "bar_count": 753,
           "win_rate": 0.35294117647058826,
           "equity": [
             {
@@ -54559,6 +54699,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 7805.181209693722
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 7805.181209693722
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 7805.181209693722
             }
           ],
           "assumptions": {
@@ -54584,42 +54732,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              0.02432592663644984,
-              -0.02314676700550571,
-              0.015280583898699377,
-              -0.017962196993944256
+              0.024040652367327903,
+              -0.022834966131210666,
+              0.015391973762349019,
+              -0.01808675997088456
             ],
-            "intercept": 0.0020965612507923338,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.002101192507797232,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.0012762757273361664,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": -0.0010363703846517948,
             "horizon": "next completed trading session close",
-            "reference_close": 341.8599853515625,
+            "reference_close": 344.0799865722656,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.023169716112833194,
-              "return_rmse": 0.03345834431174808,
-              "skill_vs_no_change": 0.0012420833795515618,
-              "direction_accuracy": 0.5209840810419681
+              "test_samples": 693,
+              "return_mae": 0.023128054280272915,
+              "return_rmse": 0.03341379491805032,
+              "skill_vs_no_change": 0.0011068779841841847,
+              "direction_accuracy": 0.5194805194805194
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.023504771446232663,
-              "return_rmse": 0.03395750706211329,
-              "skill_vs_no_change": -0.013200871601380282,
-              "direction_accuracy": 0.5137481910274964
+              "test_samples": 693,
+              "return_mae": 0.02346631912046822,
+              "return_rmse": 0.033912995737248,
+              "skill_vs_no_change": -0.01350267015143558,
+              "direction_accuracy": 0.5122655122655123
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.023198530622148984,
-              "return_rmse": 0.033508479179037313,
+              "test_samples": 693,
+              "return_mae": 0.02315368258177547,
+              "return_rmse": 0.03346308230517253,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -54715,19 +54863,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.035384402648560194,
-              "no_change_mae": 0.036453258290813605,
-              "direction_accuracy": 0.6129032258064516
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.03376922013232598,
+              "no_change_mae": 0.034708132614565845,
+              "direction_accuracy": 0.5757575757575758
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.023169716112833194,
-          "no_change_mae": 0.023198530622148984,
-          "skill_vs_no_change": 0.0012420833795515618,
-          "direction_accuracy": 0.5209840810419681,
+          "test_samples": 693,
+          "return_mae": 0.023128054280272915,
+          "no_change_mae": 0.02315368258177547,
+          "skill_vs_no_change": 0.0011068779841841847,
+          "direction_accuracy": 0.5194805194805194,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -58874,6 +59022,18 @@
               "predicted_return": 0.0021106870268613673,
               "actual_return": 0.054147388897849646,
               "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.0010420103334618637,
+              "actual_return": -0.004387761259796008,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": -0.0011084026624781657,
+              "actual_return": 0.010929608005655123,
+              "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
           "limitations": [
@@ -58901,10 +59061,10 @@
     "AMD": {
       "symbol": "AMD",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:46:00.144009+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "b555876184097aa920054c0fdb13a899e9f3c925e36b3605cff2ee5de616fab6",
-      "calculated_at_utc": "2026-12-02T17:46:03.660261+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:44:36.997001+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "1d58e9313f86036e7574cc68da0c7652ec0239618ed359272109db3299b10aef",
+      "calculated_at_utc": "2026-12-03T21:44:41.545212+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -58913,8 +59073,8 @@
           "total_return": 2.0282744550932894,
           "max_drawdown": -0.4815561087302439,
           "closed_trades": 11,
-          "buy_hold_price_return": 2.910770122294877,
-          "bar_count": 751,
+          "buy_hold_price_return": 3.1362064091933144,
+          "bar_count": 753,
           "win_rate": 0.45454545454545453,
           "equity": [
             {
@@ -61920,6 +62080,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 30282.744550932894
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 30282.744550932894
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 30282.744550932894
             }
           ],
           "assumptions": {
@@ -61945,42 +62113,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              -0.005328483964026591,
-              -0.04202459210005433,
-              0.011039766620847682,
-              0.0260163247635692
+              -0.006721307551293947,
+              -0.03934239535213385,
+              0.012855703943936427,
+              0.024089428011216094
             ],
-            "intercept": 0.002049808316661737,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.0020745276446275285,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.0006753377891029653,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": -0.004936027254953446,
             "horizon": "next completed trading session close",
-            "reference_close": 463.70001220703125,
+            "reference_close": 490.42999267578125,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.028029577091514057,
-              "return_rmse": 0.039942820964126095,
-              "skill_vs_no_change": -0.0033210289324778763,
-              "direction_accuracy": 0.49493487698986977
+              "test_samples": 693,
+              "return_mae": 0.02807512497168631,
+              "return_rmse": 0.039988570584924436,
+              "skill_vs_no_change": -0.0034819414255016223,
+              "direction_accuracy": 0.4935064935064935
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.028583960930615902,
-              "return_rmse": 0.04038870954891287,
-              "skill_vs_no_change": -0.02316524427883082,
-              "direction_accuracy": 0.4934876989869754
+              "test_samples": 693,
+              "return_mae": 0.028631533610100346,
+              "return_rmse": 0.04043979462947483,
+              "skill_vs_no_change": -0.02336951169508117,
+              "direction_accuracy": 0.49206349206349204
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.027936798176489138,
-              "return_rmse": 0.03991019648513123,
+              "test_samples": 693,
+              "return_mae": 0.027977708230408252,
+              "return_rmse": 0.03994770746721271,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -62076,19 +62244,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.05742781437411842,
-              "no_change_mae": 0.05814031642879228,
-              "direction_accuracy": 0.5161290322580645
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.056602608507274894,
+              "no_change_mae": 0.05716891130337817,
+              "direction_accuracy": 0.48484848484848486
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.028029577091514057,
-          "no_change_mae": 0.027936798176489138,
-          "skill_vs_no_change": -0.0033210289324778763,
-          "direction_accuracy": 0.49493487698986977,
+          "test_samples": 693,
+          "return_mae": 0.02807512497168631,
+          "no_change_mae": 0.027977708230408252,
+          "skill_vs_no_change": -0.0034819414255016223,
+          "direction_accuracy": 0.4935064935064935,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -66235,6 +66403,18 @@
               "predicted_return": -0.0008308822076762258,
               "actual_return": 0.08396842659833292,
               "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.00027141656875189846,
+              "actual_return": -0.012831598124639965,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": -0.003128154854728841,
+              "actual_return": 0.07139266559427915,
+              "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
           "limitations": [
@@ -66262,10 +66442,10 @@
     "MU": {
       "symbol": "MU",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:46:05.000228+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "e72234d2b77752af976b31ee7d7c5dbc72a648001a85a70347ffae4984bef568",
-      "calculated_at_utc": "2026-12-02T17:46:08.495460+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:44:42.976851+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "7586e7ac69dcc734464cae1905e01f2d3e13ca98b2a99a682a12ab3edf1dbf9a",
+      "calculated_at_utc": "2026-12-03T21:44:47.500588+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -66274,8 +66454,8 @@
           "total_return": 2.367562454986971,
           "max_drawdown": -0.5871620127233282,
           "closed_trades": 15,
-          "buy_hold_price_return": 8.847624284211529,
-          "bar_count": 751,
+          "buy_hold_price_return": 9.244985411312063,
+          "bar_count": 753,
           "win_rate": 0.4666666666666667,
           "equity": [
             {
@@ -69281,6 +69461,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 33675.62454986971
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 33675.62454986971
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 33675.62454986971
             }
           ],
           "assumptions": {
@@ -69306,42 +69494,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              -0.020754911262518154,
-              -0.006304257674193751,
-              0.019296352868535087,
-              0.004553645722352849
+              -0.022165735383804654,
+              -0.004626976517592744,
+              0.02076234193288951,
+              0.003649576966650144
             ],
-            "intercept": 0.003243489809335953,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.0032317687214149893,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.0037719352561937274,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": 0.003042084685679349,
             "horizon": "next completed trading session close",
-            "reference_close": 731.5800170898438,
+            "reference_close": 761.0999755859375,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.032761160498072386,
-              "return_rmse": 0.044790700118173724,
-              "skill_vs_no_change": -0.006412346700311433,
-              "direction_accuracy": 0.5123010130246021
+              "test_samples": 693,
+              "return_mae": 0.03277249955014016,
+              "return_rmse": 0.044778920250415535,
+              "skill_vs_no_change": -0.006350405514600865,
+              "direction_accuracy": 0.5122655122655123
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.03332462463575189,
-              "return_rmse": 0.04521037245645803,
-              "skill_vs_no_change": -0.023721784353378128,
-              "direction_accuracy": 0.4992764109985528
+              "test_samples": 693,
+              "return_mae": 0.03333231229499182,
+              "return_rmse": 0.045192772738522353,
+              "skill_vs_no_change": -0.02354066535217547,
+              "direction_accuracy": 0.49927849927849927
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.03255242307537785,
-              "return_rmse": 0.04480229443832074,
+              "test_samples": 693,
+              "return_mae": 0.03256569418619335,
+              "return_rmse": 0.04479583491319801,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -69437,19 +69625,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.0579437927176595,
-              "no_change_mae": 0.05748530674244546,
-              "direction_accuracy": 0.45161290322580644
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.05665569267656225,
+              "no_change_mae": 0.05625291621096102,
+              "direction_accuracy": 0.45454545454545453
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.032761160498072386,
-          "no_change_mae": 0.03255242307537785,
-          "skill_vs_no_change": -0.006412346700311433,
-          "direction_accuracy": 0.5123010130246021,
+          "test_samples": 693,
+          "return_mae": 0.03277249955014016,
+          "no_change_mae": 0.03256569418619335,
+          "skill_vs_no_change": -0.006350405514600865,
+          "direction_accuracy": 0.5122655122655123,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -73596,6 +73784,18 @@
               "predicted_return": 0.0012901279221355993,
               "actual_return": 0.05955449093157772,
               "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.003032288223271015,
+              "actual_return": -0.016498547038274913,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": 0.003953730090065475,
+              "actual_return": 0.057803178907629205,
+              "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
           "limitations": [
@@ -73623,10 +73823,10 @@
     "AMAT": {
       "symbol": "AMAT",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:46:09.818609+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "816608d4a0fac73dc207cd31555173243c4b1f1dc8b679c70080c0680d255bef",
-      "calculated_at_utc": "2026-12-02T17:46:13.361266+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:44:48.821183+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "a1840f2d4000eeaf08b32a1aa67f3c88929e5c6dbff58a11956bcd357dd2b0de",
+      "calculated_at_utc": "2026-12-03T21:44:53.347993+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -73635,8 +73835,8 @@
           "total_return": 0.7029584880500388,
           "max_drawdown": -0.4102553526270618,
           "closed_trades": 10,
-          "buy_hold_price_return": 1.3306129871257895,
-          "bar_count": 751,
+          "buy_hold_price_return": 1.3206311233389072,
+          "bar_count": 753,
           "win_rate": 0.6,
           "equity": [
             {
@@ -76642,6 +76842,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 17029.584880500388
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 17029.584880500388
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 17029.584880500388
             }
           ],
           "assumptions": {
@@ -76667,42 +76875,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              -0.02352441967940932,
-              -0.023432096855661003,
-              0.011179415833239623,
-              0.0015905882018951484
+              -0.025482893432748854,
+              -0.02264314283920316,
+              0.010986590051036731,
+              0.0011951862521007623
             ],
-            "intercept": 0.0015113415537890526,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.0015096766531006664,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.0013821482314755596,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": -0.001077910885257863,
             "horizon": "next completed trading session close",
-            "reference_close": 345.55999755859375,
+            "reference_close": 344.0799865722656,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.02399867603620651,
-              "return_rmse": 0.033845954408445705,
-              "skill_vs_no_change": -0.003596312042176697,
-              "direction_accuracy": 0.4905933429811867
+              "test_samples": 693,
+              "return_mae": 0.024043381520088825,
+              "return_rmse": 0.0338640022032827,
+              "skill_vs_no_change": -0.0035015150460586675,
+              "direction_accuracy": 0.4906204906204906
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.02435089857511875,
-              "return_rmse": 0.03429189632348323,
-              "skill_vs_no_change": -0.01832584297701456,
-              "direction_accuracy": 0.5209840810419681
+              "test_samples": 693,
+              "return_mae": 0.02439187835027608,
+              "return_rmse": 0.03430613030709384,
+              "skill_vs_no_change": -0.018046769289496334,
+              "direction_accuracy": 0.5209235209235209
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.023912678582260427,
-              "return_rmse": 0.03381167218844692,
+              "test_samples": 693,
+              "return_mae": 0.023959487015807128,
+              "return_rmse": 0.033831687187916834,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -76798,19 +77006,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.04431013355633214,
-              "no_change_mae": 0.04502561850619611,
-              "direction_accuracy": 0.5161290322580645
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.044017951292398536,
+              "no_change_mae": 0.04472902349407467,
+              "direction_accuracy": 0.5151515151515151
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.02399867603620651,
-          "no_change_mae": 0.023912678582260427,
-          "skill_vs_no_change": -0.003596312042176697,
-          "direction_accuracy": 0.4905933429811867,
+          "test_samples": 693,
+          "return_mae": 0.024043381520088825,
+          "no_change_mae": 0.023959487015807128,
+          "skill_vs_no_change": -0.0035015150460586675,
+          "direction_accuracy": 0.4906204906204906,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -80957,6 +81165,18 @@
               "predicted_return": -0.001241227430136522,
               "actual_return": 0.04200462102548186,
               "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.0011163519244051403,
+              "actual_return": -0.04146888144897565,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": 0.002401701133934586,
+              "actual_return": 0.038794720163409124,
+              "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
           "limitations": [
@@ -80984,10 +81204,10 @@
     "LRCX": {
       "symbol": "LRCX",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:46:14.924689+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "bbda0a6856a42a0d5af69a37bf583abfbbc6c2b11a0be3618feea25d40e0c406",
-      "calculated_at_utc": "2026-12-02T17:46:18.425619+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:44:54.715563+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "3d4984c1a67e2bc35eb81e03337c1ad67f361ce36560cdc0336cad8b51566f22",
+      "calculated_at_utc": "2026-12-03T21:44:59.247642+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -80996,8 +81216,8 @@
           "total_return": 1.0026117136495096,
           "max_drawdown": -0.41417593210989856,
           "closed_trades": 11,
-          "buy_hold_price_return": 1.9172183900586424,
-          "bar_count": 751,
+          "buy_hold_price_return": 1.9707350397522352,
+          "bar_count": 753,
           "win_rate": 0.5454545454545454,
           "equity": [
             {
@@ -84003,6 +84223,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 20026.117136495093
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 20026.117136495093
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 20026.117136495093
             }
           ],
           "assumptions": {
@@ -84028,42 +84256,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              -0.0052441434237694776,
-              -0.03544224546882965,
-              0.009951608351913563,
-              0.001850053693403656
+              -0.007556615618063104,
+              -0.03442940928121046,
+              0.010441560981962155,
+              0.0012011332596978872
             ],
-            "intercept": 0.0020009239908988074,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.0020105618975035573,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.0028837002796319013,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": -0.002468726198325922,
             "horizon": "next completed trading session close",
-            "reference_close": 207.13999938964844,
+            "reference_close": 210.94000244140625,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.026008745431862094,
-              "return_rmse": 0.03607680414185383,
-              "skill_vs_no_change": -0.0020636473232238384,
-              "direction_accuracy": 0.5238784370477568
+              "test_samples": 693,
+              "return_mae": 0.02607618636819113,
+              "return_rmse": 0.03612477758177581,
+              "skill_vs_no_change": -0.0020842205125708446,
+              "direction_accuracy": 0.5238095238095238
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.026425424275332163,
-              "return_rmse": 0.03654399361911785,
-              "skill_vs_no_change": -0.018117429030761745,
-              "direction_accuracy": 0.5238784370477568
+              "test_samples": 693,
+              "return_mae": 0.02649301757052525,
+              "return_rmse": 0.03659065356089728,
+              "skill_vs_no_change": -0.018102666023676273,
+              "direction_accuracy": 0.5238095238095238
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.025955183087759258,
-              "return_rmse": 0.03609852623269442,
+              "test_samples": 693,
+              "return_mae": 0.026021950884380796,
+              "return_rmse": 0.03614699551984671,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -84159,19 +84387,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.04802889463535702,
-              "no_change_mae": 0.04857142083695183,
-              "direction_accuracy": 0.5161290322580645
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.048110599801085306,
+              "no_change_mae": 0.048602863490295536,
+              "direction_accuracy": 0.5151515151515151
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.026008745431862094,
-          "no_change_mae": 0.025955183087759258,
-          "skill_vs_no_change": -0.0020636473232238384,
-          "direction_accuracy": 0.5238784370477568,
+          "test_samples": 693,
+          "return_mae": 0.02607618636819113,
+          "no_change_mae": 0.026021950884380796,
+          "skill_vs_no_change": -0.0020842205125708446,
+          "direction_accuracy": 0.5238095238095238,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -88318,6 +88546,18 @@
               "predicted_return": -0.0008751946516048202,
               "actual_return": 0.04573908256685666,
               "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.0026337066270559553,
+              "actual_return": -0.03876604616663992,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": 0.0020600961215543473,
+              "actual_return": 0.059414403067605814,
+              "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
           "limitations": [
@@ -88345,10 +88585,10 @@
     "IREN": {
       "symbol": "IREN",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:46:19.729404+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "2419083840009ac6d0fc66b1180346010e2b62dbfd6ae58848a1aded4004a81e",
-      "calculated_at_utc": "2026-12-02T17:46:23.443245+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:45:00.555950+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "2b05ba23f354e1389576e4023a27a2a023b96dea8a1f796c533368671e4245bb",
+      "calculated_at_utc": "2026-12-03T21:45:05.034554+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -88357,8 +88597,8 @@
           "total_return": 2.5624741206063897,
           "max_drawdown": -0.6054249302114428,
           "closed_trades": 12,
-          "buy_hold_price_return": 1.9330853898338676,
-          "bar_count": 751,
+          "buy_hold_price_return": 2.0297395706941206,
+          "bar_count": 753,
           "win_rate": 0.4166666666666667,
           "equity": [
             {
@@ -91364,6 +91604,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 35624.7412060639
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 35624.7412060639
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 35624.7412060639
             }
           ],
           "assumptions": {
@@ -91389,42 +91637,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              -0.002100751524313013,
-              -0.02053235070211051,
-              -0.020234259419107798,
-              0.026539636214442473
+              -0.0017022637598398075,
+              -0.019989588967531564,
+              -0.01884651308190877,
+              0.025979420549525525
             ],
-            "intercept": 0.004744983848033315,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.004704158479431814,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": -0.0015352063155021104,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": -0.0031843559847921105,
             "horizon": "next completed trading session close",
-            "reference_close": 15.779999732971191,
+            "reference_close": 16.299999237060547,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.053885336468374026,
-              "return_rmse": 0.06917885212179413,
-              "skill_vs_no_change": -0.012153841152336087,
-              "direction_accuracy": 0.4717800289435601
+              "test_samples": 693,
+              "return_mae": 0.0537890936559393,
+              "return_rmse": 0.0690911490489588,
+              "skill_vs_no_change": -0.012365586054965183,
+              "direction_accuracy": 0.4704184704184704
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.054360666187180766,
-              "return_rmse": 0.06966859998263725,
-              "skill_vs_no_change": -0.021082184784122937,
-              "direction_accuracy": 0.4804630969609262
+              "test_samples": 693,
+              "return_mae": 0.05427780447267387,
+              "return_rmse": 0.06958481411070154,
+              "skill_vs_no_change": -0.02156362191627892,
+              "direction_accuracy": 0.4790764790764791
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.0532382867875358,
-              "return_rmse": 0.06891208000659353,
+              "test_samples": 693,
+              "return_mae": 0.053132084295306026,
+              "return_rmse": 0.06882233217122326,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -91520,19 +91768,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.0805782830797548,
-              "no_change_mae": 0.07996675466057927,
-              "direction_accuracy": 0.3870967741935484
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.07693942967854174,
+              "no_change_mae": 0.07611659517993317,
+              "direction_accuracy": 0.36363636363636365
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.053885336468374026,
-          "no_change_mae": 0.0532382867875358,
-          "skill_vs_no_change": -0.012153841152336087,
-          "direction_accuracy": 0.4717800289435601,
+          "test_samples": 693,
+          "return_mae": 0.0537890936559393,
+          "no_change_mae": 0.053132084295306026,
+          "skill_vs_no_change": -0.012365586054965183,
+          "direction_accuracy": 0.4704184704184704,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -95676,8 +95924,20 @@
             },
             {
               "asof": "2026-11-30T05:00:00",
-              "predicted_return": -0.009457281871995554,
+              "predicted_return": -0.009457281871995552,
               "actual_return": 0.059771616462557464,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": -0.0028481761644252243,
+              "actual_return": 0.03041828289183801,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": -0.005347981295215881,
+              "actual_return": 0.002459963567999379,
               "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
@@ -95706,10 +95966,10 @@
     "CIFR": {
       "symbol": "CIFR",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-02T17:46:24.732944+00:00",
-      "data_last_session": "2026-12-01",
-      "input_sha256": "761b6ca153a095059084f625950481915fd4958346bd923144fdb8e39451eecb",
-      "calculated_at_utc": "2026-12-02T17:46:28.168076+00:00",
+      "source_retrieved_at_utc": "2026-12-03T21:45:06.493452+00:00",
+      "data_last_session": "2026-12-03",
+      "input_sha256": "2926f34d79d5376cc7c497bf2177e37c48ab74a6ecf51d664cedfa558e7109ff",
+      "calculated_at_utc": "2026-12-03T21:45:10.991329+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -95718,8 +95978,8 @@
           "total_return": 0.23716930233551264,
           "max_drawdown": -0.6798523941856072,
           "closed_trades": 11,
-          "buy_hold_price_return": 1.2976588172732106,
-          "bar_count": 751,
+          "buy_hold_price_return": 1.4715718538176756,
+          "bar_count": 753,
           "win_rate": 0.36363636363636365,
           "equity": [
             {
@@ -98725,6 +98985,14 @@
             {
               "time": "2026-12-01 05:00:00+00:00",
               "value": 12371.693023355127
+            },
+            {
+              "time": "2026-12-02 05:00:00+00:00",
+              "value": 12371.693023355127
+            },
+            {
+              "time": "2026-12-03 05:00:00+00:00",
+              "value": 12371.693023355127
             }
           ],
           "assumptions": {
@@ -98750,42 +99018,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              0.05228640941509004,
-              -0.035078645340923496,
-              -0.005464912904751837,
-              0.00798910407305934
+              0.05237392136408924,
+              -0.033966597380244726,
+              -0.0043689629763423695,
+              0.007445874984734468
             ],
-            "intercept": 0.003973018542969808,
-            "training_last_feature_date": "2026-11-30T05:00:00"
+            "intercept": 0.00398585821084248,
+            "training_last_feature_date": "2026-12-02T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-01T05:00:00+00:00",
-            "predicted_return": 0.0047581412180864365,
+            "asof": "2026-12-03T05:00:00+00:00",
+            "predicted_return": -0.004294729542110986,
             "horizon": "next completed trading session close",
-            "reference_close": 6.869999885559082,
+            "reference_close": 7.389999866485596,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 691,
-              "return_mae": 0.05539273521679865,
-              "return_rmse": 0.0727991598632583,
-              "skill_vs_no_change": -0.013123197073549253,
-              "direction_accuracy": 0.4833574529667149
+              "test_samples": 693,
+              "return_mae": 0.05534063615034237,
+              "return_rmse": 0.07272732087225264,
+              "skill_vs_no_change": -0.013103185789740568,
+              "direction_accuracy": 0.4834054834054834
             },
             "Qlib ordinary least squares": {
-              "test_samples": 691,
-              "return_mae": 0.05636457330519635,
-              "return_rmse": 0.07395244922346275,
-              "skill_vs_no_change": -0.030897941492682657,
-              "direction_accuracy": 0.487698986975398
+              "test_samples": 693,
+              "return_mae": 0.056311492111400574,
+              "return_rmse": 0.07388006471774891,
+              "skill_vs_no_change": -0.030876332893054803,
+              "direction_accuracy": 0.48773448773448774
             },
             "No-change baseline": {
-              "test_samples": 691,
-              "return_mae": 0.05467522150988447,
-              "return_rmse": 0.07257090292566737,
+              "test_samples": 693,
+              "return_mae": 0.054624876248121644,
+              "return_rmse": 0.07249680633527422,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -98881,19 +99149,19 @@
             },
             {
               "first_date": "2026-10-16T04:00:00",
-              "last_date": "2026-11-30T05:00:00",
-              "samples": 31,
-              "return_mae": 0.07305898986450521,
-              "no_change_mae": 0.07308644536076794,
-              "direction_accuracy": 0.5483870967741935
+              "last_date": "2026-12-02T05:00:00",
+              "samples": 33,
+              "return_mae": 0.07089422736906233,
+              "no_change_mae": 0.07091336311521021,
+              "direction_accuracy": 0.5454545454545454
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 691,
-          "return_mae": 0.05539273521679865,
-          "no_change_mae": 0.05467522150988447,
-          "skill_vs_no_change": -0.013123197073549253,
-          "direction_accuracy": 0.4833574529667149,
+          "test_samples": 693,
+          "return_mae": 0.05534063615034237,
+          "no_change_mae": 0.054624876248121644,
+          "skill_vs_no_change": -0.013103185789740568,
+          "direction_accuracy": 0.4834054834054834,
           "predictions": [
             {
               "asof": "2024-02-29T05:00:00",
@@ -103039,6 +103307,18 @@
               "asof": "2026-11-30T05:00:00",
               "predicted_return": 0.0027369971787377023,
               "actual_return": 0.0870252688225992,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-01T05:00:00",
+              "predicted_return": 0.004225567131482205,
+              "actual_return": 0.02474528080434024,
+              "training_last_feature_date": "2026-11-25T05:00:00"
+            },
+            {
+              "asof": "2026-12-02T05:00:00",
+              "predicted_return": -0.0044452078927467754,
+              "actual_return": 0.04971589581378977,
               "training_last_feature_date": "2026-11-25T05:00:00"
             }
           ],
