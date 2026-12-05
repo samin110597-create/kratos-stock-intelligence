@@ -1,0 +1,16 @@
+{
+  "symbol": "AVGO",
+  "forecast_recorded_at_utc": "2026-12-04T11:12:20.412443+00:00",
+  "reference_session": "2026-12-03",
+  "outcome_session": "2026-12-04",
+  "predicted_return": -0.0010363703846517922,
+  "actual_close_return": -0.0781794784534342,
+  "absolute_error": 0.07714310806878241,
+  "no_change_absolute_error": 0.0781794784534342,
+  "direction_correct": true,
+  "evaluated_at_utc": "2026-12-05T03:46:35.479960+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "b225e340a4aebeca8c6d0a3f981c3158d47fbce9a4d98d2e97c238610e2f46e4",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-05T03:46:32.812872+00:00"
+}
