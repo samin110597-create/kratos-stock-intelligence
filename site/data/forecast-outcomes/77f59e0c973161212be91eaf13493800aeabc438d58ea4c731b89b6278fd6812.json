@@ -1,0 +1,16 @@
+{
+  "symbol": "CIFR",
+  "forecast_recorded_at_utc": "2026-12-05T03:46:57.988784+00:00",
+  "reference_session": "2026-12-04",
+  "outcome_session": "2026-12-07",
+  "predicted_return": -0.006755268019495712,
+  "actual_close_return": -0.028571401323590928,
+  "absolute_error": 0.021816133304095216,
+  "no_change_absolute_error": 0.028571401323590928,
+  "direction_correct": true,
+  "evaluated_at_utc": "2026-12-08T07:53:00.774757+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "77f59e0c973161212be91eaf13493800aeabc438d58ea4c731b89b6278fd6812",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-08T07:52:56.152361+00:00"
+}

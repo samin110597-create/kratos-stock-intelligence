@@ -1,0 +1,16 @@
+{
+  "symbol": "AMAT",
+  "forecast_recorded_at_utc": "2026-12-05T03:46:46.711874+00:00",
+  "reference_session": "2026-12-04",
+  "outcome_session": "2026-12-07",
+  "predicted_return": 0.0037853377252828396,
+  "actual_close_return": -0.029664205111523456,
+  "absolute_error": 0.0334495428368063,
+  "no_change_absolute_error": 0.029664205111523456,
+  "direction_correct": false,
+  "evaluated_at_utc": "2026-12-08T07:52:42.705370+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "7129f30c6bc0a7e303214010fa5d1140beb33ecd805b92977d92ed3ce5fc8e23",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-08T07:52:38.254888+00:00"
+}
