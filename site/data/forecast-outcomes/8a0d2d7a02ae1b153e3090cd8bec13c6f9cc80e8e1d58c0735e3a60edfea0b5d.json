@@ -1,0 +1,16 @@
+{
+  "symbol": "AMZN",
+  "forecast_recorded_at_utc": "2026-12-08T07:52:12.509794+00:00",
+  "reference_session": "2026-12-07",
+  "outcome_session": "2026-12-08",
+  "predicted_return": 0.0013314838901990003,
+  "actual_close_return": 0.016336277750854666,
+  "absolute_error": 0.015004793860655665,
+  "no_change_absolute_error": 0.016336277750854666,
+  "direction_correct": true,
+  "evaluated_at_utc": "2026-12-09T06:59:28.846602+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "8a0d2d7a02ae1b153e3090cd8bec13c6f9cc80e8e1d58c0735e3a60edfea0b5d",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-09T06:59:25.982785+00:00"
+}

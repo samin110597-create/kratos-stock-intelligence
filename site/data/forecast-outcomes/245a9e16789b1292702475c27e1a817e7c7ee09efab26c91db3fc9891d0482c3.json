@@ -1,0 +1,16 @@
+{
+  "symbol": "AAPL",
+  "forecast_recorded_at_utc": "2026-12-08T07:52:00.492456+00:00",
+  "reference_session": "2026-12-07",
+  "outcome_session": "2026-12-08",
+  "predicted_return": 0.0013971138930610838,
+  "actual_close_return": 0.013134540291089847,
+  "absolute_error": 0.011737426398028763,
+  "no_change_absolute_error": 0.013134540291089847,
+  "direction_correct": true,
+  "evaluated_at_utc": "2026-12-09T06:59:21.126547+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "245a9e16789b1292702475c27e1a817e7c7ee09efab26c91db3fc9891d0482c3",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-09T06:59:18.467396+00:00"
+}
