@@ -1,0 +1,16 @@
+{
+  "symbol": "IREN",
+  "forecast_recorded_at_utc": "2026-12-10T10:39:57.818456+00:00",
+  "reference_session": "2026-12-09",
+  "outcome_session": "2026-12-10",
+  "predicted_return": 0.0054189738644498985,
+  "actual_close_return": -0.03848846691414143,
+  "absolute_error": 0.04390744077859133,
+  "no_change_absolute_error": 0.03848846691414143,
+  "direction_correct": false,
+  "evaluated_at_utc": "2026-12-11T11:44:20.449554+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "033a3fe4f4d6caf9816d75b1f86057811b258ee651704cc3690932e36d1313d1",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-11T11:44:16.017482+00:00"
+}

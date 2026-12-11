@@ -1,0 +1,16 @@
+{
+  "symbol": "META",
+  "forecast_recorded_at_utc": "2026-12-10T10:39:31.301100+00:00",
+  "reference_session": "2026-12-09",
+  "outcome_session": "2026-12-10",
+  "predicted_return": 0.001106427184775941,
+  "actual_close_return": -0.0028102586155910325,
+  "absolute_error": 0.003916685800366974,
+  "no_change_absolute_error": 0.0028102586155910325,
+  "direction_correct": false,
+  "evaluated_at_utc": "2026-12-11T11:43:45.577518+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "4d4c8c83ea83c962cdadf3ec057b7ed10321b195263838dfb15603ad3a5c18fe",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-11T11:43:41.124911+00:00"
+}
