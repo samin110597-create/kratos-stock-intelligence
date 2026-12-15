@@ -1,0 +1,16 @@
+{
+  "symbol": "LRCX",
+  "forecast_recorded_at_utc": "2026-12-12T11:58:59.714262+00:00",
+  "reference_session": "2026-12-11",
+  "outcome_session": "2026-12-14",
+  "predicted_return": 0.004411699520103969,
+  "actual_close_return": -0.04205319055719248,
+  "absolute_error": 0.04646489007729645,
+  "no_change_absolute_error": 0.04205319055719248,
+  "direction_correct": false,
+  "evaluated_at_utc": "2026-12-15T16:12:19.418968+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "df3b19e08fdf5e467b1f3232abb7316678deb79aff2300a30dbadb76e1df5e68",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-15T16:12:14.957970+00:00"
+}

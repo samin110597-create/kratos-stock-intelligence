@@ -1,0 +1,16 @@
+{
+  "symbol": "MSFT",
+  "forecast_recorded_at_utc": "2026-12-12T11:58:20.051955+00:00",
+  "reference_session": "2026-12-11",
+  "outcome_session": "2026-12-14",
+  "predicted_return": 0.00011918872959143273,
+  "actual_close_return": -0.026641815651242018,
+  "absolute_error": 0.02676100438083345,
+  "no_change_absolute_error": 0.026641815651242018,
+  "direction_correct": false,
+  "evaluated_at_utc": "2026-12-15T16:11:37.819351+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "08ca58e94808892e8e91eedd24dfa725fcfc786573c681c23b919c8d43c11022",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-15T16:11:33.379475+00:00"
+}
