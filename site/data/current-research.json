@@ -7359,6 +7359,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:30.953696+00:00",
+        "retained_prior_result": true
       }
     },
     "GOOG": {
@@ -14720,6 +14725,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:31.187228+00:00",
+        "retained_prior_result": true
       }
     },
     "RY.TO": {
@@ -22091,6 +22101,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:31.424475+00:00",
+        "retained_prior_result": true
       }
     },
     "AAPL": {
@@ -29452,6 +29467,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:31.673736+00:00",
+        "retained_prior_result": true
       }
     },
     "MSFT": {
@@ -36813,6 +36833,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:31.896450+00:00",
+        "retained_prior_result": true
       }
     },
     "AMZN": {
@@ -44174,6 +44199,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:32.081590+00:00",
+        "retained_prior_result": true
       }
     },
     "META": {
@@ -51535,6 +51565,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:32.284323+00:00",
+        "retained_prior_result": true
       }
     },
     "AVGO": {
@@ -58896,6 +58931,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:32.493778+00:00",
+        "retained_prior_result": true
       }
     },
     "AMD": {
@@ -66257,6 +66297,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:32.712857+00:00",
+        "retained_prior_result": true
       }
     },
     "MU": {
@@ -73618,6 +73663,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:32.940586+00:00",
+        "retained_prior_result": true
       }
     },
     "AMAT": {
@@ -80979,6 +81029,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:33.169368+00:00",
+        "retained_prior_result": true
       }
     },
     "LRCX": {
@@ -88340,6 +88395,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:33.408908+00:00",
+        "retained_prior_result": true
       }
     },
     "IREN": {
@@ -95701,6 +95761,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:33.591786+00:00",
+        "retained_prior_result": true
       }
     },
     "CIFR": {
@@ -103062,6 +103127,11 @@
           "status": "unavailable",
           "reason": "LEAN results are loaded separately; this model record is not a LEAN execution."
         }
+      },
+      "refresh_failure": {
+        "error": "MarketDataError",
+        "attempted_at_utc": "2026-12-16T09:57:33.778565+00:00",
+        "retained_prior_result": true
       }
     }
   }
