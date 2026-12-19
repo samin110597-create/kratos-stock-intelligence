@@ -1,0 +1,16 @@
+{
+  "symbol": "RY.TO",
+  "forecast_recorded_at_utc": "2026-12-18T01:40:21.465577+00:00",
+  "reference_session": "2026-12-17",
+  "outcome_session": "2026-12-18",
+  "predicted_return": 0.000940183170073068,
+  "actual_close_return": 0.0013970789490544977,
+  "absolute_error": 0.00045689577898142973,
+  "no_change_absolute_error": 0.0013970789490544977,
+  "direction_correct": true,
+  "evaluated_at_utc": "2026-12-19T01:31:22.452812+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "fea456bacca4c30ab709b6a0a65f333a344bc7dd388900e4893d6ed9ec8d44be",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-19T01:31:18.923066+00:00"
+}

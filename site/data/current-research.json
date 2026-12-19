@@ -7372,7 +7372,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:17.498135+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:17.897671+00:00",
         "retained_prior_result": true
       }
     },
@@ -14748,17 +14748,17 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:17.639065+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:18.234098+00:00",
         "retained_prior_result": true
       }
     },
     "RY.TO": {
       "symbol": "RY.TO",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-18T01:40:18.278426+00:00",
-      "data_last_session": "2026-12-17",
-      "input_sha256": "eb22efdfb1dd8e1dd9437aa976394a1fa5feae3775369fae7e6c709a82836595",
-      "calculated_at_utc": "2026-12-18T01:40:21.465577+00:00",
+      "source_retrieved_at_utc": "2026-12-19T01:31:18.923066+00:00",
+      "data_last_session": "2026-12-18",
+      "input_sha256": "cac3b41c4fa210213c7b57256744bef79856d55c64fe69d5bbee6a5d2a59c150",
+      "calculated_at_utc": "2026-12-19T01:31:22.609695+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -14767,8 +14767,8 @@
           "total_return": 0.6824597122592737,
           "max_drawdown": -0.10687149380974936,
           "closed_trades": 10,
-          "buy_hold_price_return": 0.946148227387315,
-          "bar_count": 754,
+          "buy_hold_price_return": 0.9488671501075376,
+          "bar_count": 755,
           "win_rate": 0.6,
           "equity": [
             {
@@ -17786,6 +17786,10 @@
             {
               "time": "2026-12-17 05:00:00+00:00",
               "value": 16824.597122592742
+            },
+            {
+              "time": "2026-12-18 05:00:00+00:00",
+              "value": 16824.597122592742
             }
           ],
           "assumptions": {
@@ -17811,42 +17815,42 @@
               "distance_ma20"
             ],
             "coefficients": [
-              -0.0034202408652898465,
-              -0.0006568409684859927,
-              -0.0011245461909344552,
-              0.0007809315841458167
+              -0.003418741034835691,
+              -0.0006610591372900014,
+              -0.0011240282231291543,
+              0.000769735862492647
             ],
-            "intercept": 0.0009728114834978583,
-            "training_last_feature_date": "2026-12-16T05:00:00"
+            "intercept": 0.0009735467257304965,
+            "training_last_feature_date": "2026-12-17T05:00:00"
           },
           "experimental_forecast": {
-            "asof": "2026-12-17T05:00:00+00:00",
-            "predicted_return": 0.000940183170073068,
+            "asof": "2026-12-18T05:00:00+00:00",
+            "predicted_return": 0.0009478147736703676,
             "horizon": "next completed trading session close",
-            "reference_close": 257.6700134277344,
+            "reference_close": 258.0299987792969,
             "status": "EXPERIMENTAL_NOT_VALIDATED",
             "probability": null
           },
           "method": "Qlib DatasetH + LinearModel ridge; expanding 10-session test blocks; one-row embargo",
           "model_comparison": {
             "Qlib ridge (fixed primary)": {
-              "test_samples": 694,
-              "return_mae": 0.007353627754378411,
-              "return_rmse": 0.010009164609970457,
-              "skill_vs_no_change": 0.0008208658132444757,
-              "direction_accuracy": 0.547550432276657
+              "test_samples": 695,
+              "return_mae": 0.007343634250037051,
+              "return_rmse": 0.010001973161848766,
+              "skill_vs_no_change": 0.0010142086330173772,
+              "direction_accuracy": 0.5482014388489208
             },
             "Qlib ordinary least squares": {
-              "test_samples": 694,
-              "return_mae": 0.007539429081772457,
-              "return_rmse": 0.010155499766783958,
-              "skill_vs_no_change": -0.024425014946193757,
-              "direction_accuracy": 0.49279538904899134
+              "test_samples": 695,
+              "return_mae": 0.00752977580236333,
+              "return_rmse": 0.010148239906229957,
+              "skill_vs_no_change": -0.02430741818356985,
+              "direction_accuracy": 0.4935251798561151
             },
             "No-change baseline": {
-              "test_samples": 694,
-              "return_mae": 0.007359669055102538,
-              "return_rmse": 0.010033676948258515,
+              "test_samples": 695,
+              "return_mae": 0.0073510897887629,
+              "return_rmse": 0.01002659592509653,
               "skill_vs_no_change": 0.0,
               "direction_accuracy": null
             }
@@ -17942,19 +17946,19 @@
             },
             {
               "first_date": "2026-10-30T04:00:00",
-              "last_date": "2026-12-16T05:00:00",
-              "samples": 34,
-              "return_mae": 0.010415984059323743,
-              "no_change_mae": 0.010063162880953824,
-              "direction_accuracy": 0.35294117647058826
+              "last_date": "2026-12-17T05:00:00",
+              "samples": 35,
+              "return_mae": 0.010130045721546861,
+              "no_change_mae": 0.009815560482899558,
+              "direction_accuracy": 0.37142857142857144
             }
           ],
           "model_selection": "Ridge remains fixed in advance; the best backtest is not automatically selected.",
-          "test_samples": 694,
-          "return_mae": 0.007353627754378411,
-          "no_change_mae": 0.007359669055102538,
-          "skill_vs_no_change": 0.0008208658132444757,
-          "direction_accuracy": 0.547550432276657,
+          "test_samples": 695,
+          "return_mae": 0.007343634250037051,
+          "no_change_mae": 0.0073510897887629,
+          "skill_vs_no_change": 0.0010142086330173772,
+          "direction_accuracy": 0.5482014388489208,
           "predictions": [
             {
               "asof": "2024-03-14T04:00:00",
@@ -20142,7 +20146,7 @@
             },
             {
               "asof": "2025-08-26T04:00:00",
-              "predicted_return": 0.0008275253493155761,
+              "predicted_return": 0.000827525349315576,
               "actual_return": 0.05084304829876807,
               "training_last_feature_date": "2025-08-18T04:00:00"
             },
@@ -20196,7 +20200,7 @@
             },
             {
               "asof": "2025-09-09T04:00:00",
-              "predicted_return": 0.0010049900782436042,
+              "predicted_return": 0.001004990078243604,
               "actual_return": 0.0012018302295029315,
               "training_last_feature_date": "2025-09-02T04:00:00"
             },
@@ -20538,7 +20542,7 @@
             },
             {
               "asof": "2025-11-28T05:00:00",
-              "predicted_return": 0.0009510253919656177,
+              "predicted_return": 0.0009510253919656176,
               "actual_return": -0.009484607465285233,
               "training_last_feature_date": "2025-11-26T05:00:00"
             },
@@ -20562,25 +20566,25 @@
             },
             {
               "asof": "2025-12-04T05:00:00",
-              "predicted_return": 0.0007395934696406871,
+              "predicted_return": 0.000739593469640687,
               "actual_return": 0.0029456559372531554,
               "training_last_feature_date": "2025-11-26T05:00:00"
             },
             {
               "asof": "2025-12-05T05:00:00",
-              "predicted_return": 0.0008247702640568948,
+              "predicted_return": 0.0008247702640568947,
               "actual_return": 0.00769845015192927,
               "training_last_feature_date": "2025-11-26T05:00:00"
             },
             {
               "asof": "2025-12-08T05:00:00",
-              "predicted_return": 0.0007737698887563035,
+              "predicted_return": 0.0007737698887563034,
               "actual_return": -0.0018547060039983965,
               "training_last_feature_date": "2025-11-26T05:00:00"
             },
             {
               "asof": "2025-12-09T05:00:00",
-              "predicted_return": 0.0008516152250480386,
+              "predicted_return": 0.0008516152250480384,
               "actual_return": 0.0076096147856135055,
               "training_last_feature_date": "2025-11-26T05:00:00"
             },
@@ -20592,7 +20596,7 @@
             },
             {
               "asof": "2025-12-11T05:00:00",
-              "predicted_return": 0.0007984006714209265,
+              "predicted_return": 0.0007984006714209263,
               "actual_return": -0.007434811799422514,
               "training_last_feature_date": "2025-11-26T05:00:00"
             },
@@ -20814,7 +20818,7 @@
             },
             {
               "asof": "2026-02-05T05:00:00",
-              "predicted_return": 0.0011908489993732907,
+              "predicted_return": 0.001190848999373291,
               "actual_return": 0.006879229456585589,
               "training_last_feature_date": "2026-01-26T05:00:00"
             },
@@ -22118,6 +22122,12 @@
               "asof": "2026-12-16T05:00:00",
               "predicted_return": 0.0010073291608602153,
               "actual_return": 0.0021781654081078905,
+              "training_last_feature_date": "2026-12-09T05:00:00"
+            },
+            {
+              "asof": "2026-12-17T05:00:00",
+              "predicted_return": 0.0009889367119216498,
+              "actual_return": 0.0013970789490544977,
               "training_last_feature_date": "2026-12-09T05:00:00"
             }
           ],
@@ -29515,7 +29525,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:27.478794+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:30.015268+00:00",
         "retained_prior_result": true
       }
     },
@@ -36891,7 +36901,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:27.660188+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:30.218817+00:00",
         "retained_prior_result": true
       }
     },
@@ -44267,7 +44277,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:27.787390+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:30.422633+00:00",
         "retained_prior_result": true
       }
     },
@@ -51643,7 +51653,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:27.926808+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:30.604274+00:00",
         "retained_prior_result": true
       }
     },
@@ -59019,7 +59029,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:28.084364+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:30.797844+00:00",
         "retained_prior_result": true
       }
     },
@@ -66395,7 +66405,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:28.209721+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:30.983339+00:00",
         "retained_prior_result": true
       }
     },
@@ -73771,7 +73781,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:28.378550+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:31.185227+00:00",
         "retained_prior_result": true
       }
     },
@@ -81147,7 +81157,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:28.535243+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:31.382236+00:00",
         "retained_prior_result": true
       }
     },
@@ -88523,7 +88533,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:28.690088+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:31.578459+00:00",
         "retained_prior_result": true
       }
     },
@@ -95899,7 +95909,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:28.819893+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:31.731036+00:00",
         "retained_prior_result": true
       }
     },
@@ -103275,7 +103285,7 @@
       },
       "refresh_failure": {
         "error": "MarketDataError",
-        "attempted_at_utc": "2026-12-18T01:40:28.952193+00:00",
+        "attempted_at_utc": "2026-12-19T01:31:31.913091+00:00",
         "retained_prior_result": true
       }
     }
