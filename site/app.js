@@ -124,6 +124,38 @@ function ticketSizeText(t,n){
  return n===null?'<p>Enter both amounts to calculate hypothetical share quantity.</p>':
  line('Hypothetical shares',n)+line('Maximum entry notional',m(n*t.entryLimit))+line('Modeled loss at stop incl. costs',m(n*t.riskPerShare))+line('Modeled gain at target incl. costs',m(n*t.rewardPerShare));
 }
+
+// Rank only after the existing checks. This display cannot change a trade ticket.
+async function rankWithOptions(rows, target) {
+ const m=globalThis.marketResearch;
+ if (!m || !target || !m.sessionAt(Date.now()).regular) return;
+ const items=[];
+ const checked=rows.filter(z=>z.currency==='USD' && /^[A-Z]{1,6}$/.test(z.ticker));
+ for(let i=0;i<checked.length;i+=3) {
+   if(!target.isConnected || document.hidden)return;
+   await Promise.all(checked.slice(i,i+3).map(async z=>{
+     const map=await m.mapFor(z.ticker);
+     const p=m.eligibleMap(map,z.ticker);
+     if(p===null || !Number.isFinite(map?.chgPct) || Math.abs(map.chgPct)>80 ||
+        !Number.isFinite(z.score)||!Number.isFinite(z.price)||!scannerFresh(z))return;
+     const close=map.spot/(1+map.chgPct/100);
+     const age=Date.now()-Date.parse(z.bar_closed_at_utc);
+     if(!(age>=0&&age<=90000&&close>0))return;
+     const g=m.candidate(0,p,z.price/close-1);
+     if(g)items.push({z,map,score:z.score+g.delta*50});
+   }));
+ }
+ if(!target.isConnected)return;
+ const paint=()=>{
+   const active=items.filter(x=>scannerFresh(x.z) && Date.now()-Date.parse(x.z.bar_closed_at_utc)<=90000 &&
+     m.eligibleMap(x.map,x.z.ticker)!==null).sort((a,b)=>b.score-a.score);
+   target.textContent=active.length?active.map((x,i)=>(i+1)+'. '+x.z.ticker+' · '+x.z.score.toFixed(1)+' base / '+x.score.toFixed(1)+' GEX').join('     |     '):
+    'No eligible comparisons. Requires recent US bars, a same-session map and a usable daily change.';
+ };
+ paint();
+ const timer=setInterval(()=>{if(!target.isConnected)clearInterval(timer);else paint();},5000);
+}
+
 function renderScanner(){
  if(state.tab!=='scanner')return;
  const s=state.scanner,r=s.result,rows=(r?.rows||[]).filter(z=>scannerFresh(z));
@@ -134,7 +166,7 @@ function renderScanner(){
  notify(s.pending?'Fetching market data and checking conditional trade plans…':s.error?'Scanner: '+s.error:r?.status==='MARKET_CLOSED'?'Regular market session closed. No live entry list issued.':r?.status==='DATA_UNAVAILABLE'?'Current provider data unavailable. No archived candidates substituted.':r?'Scan complete · '+rows.length+' current qualifying rows.':'Scan current data to find qualifying long setups.',!!s.error||r?.status==='DATA_UNAVAILABLE');
  const select='<select id="scanner-scope">'+[['us','Core watchlist + US liquid / momentum'],['core','Core watchlist only'],['canada','Core watchlist + Canadian stocks (TSX)'],['custom','Core watchlist + custom (up to 50 extra)']].map(([k,v])=>'<option value="'+k+'" '+(s.scope===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>';
  let out=card('Live Trade Scanner · Top 20','<p>Every scan includes your permanent 40-ticker core watchlist (including both GOOG and GOOGL). The selected universe adds more symbols. Scan for bullish breakouts, retests, EMA pullbacks and tight bases. Entry, stop and first exit require at least 2R after assumed 20 bps round-trip costs. Rank is a transparent rule score, not a success probability.</p><div class="chips"><label>Universe '+select+'</label>'+(s.scope==='custom'?'<input id="scanner-custom" aria-label="Custom ticker list" placeholder="NVDA, MU, RY.TO" value="'+esc(s.custom)+'" maxlength="700">':'')+'<button id="run-scanner" class="btn" '+(s.pending?'disabled':'')+'>'+(s.pending?'Scanning…':'Scan / refresh now')+'</button><label><input id="scanner-auto" type="checkbox" '+(s.auto?'checked':'')+'> Auto-refresh every 5 min while visible</label></div><p class="hint">No provider API key needed for the public scan. Regular session only. Uses completed daily levels and completed one-minute observations no more than five minutes old. Not a guaranteed real-time exchange feed.</p>');
- if(rows.length)out+=tradeTicketCard(rows);
+ if(rows.length)out+=tradeTicketCard(rows)+card('Experimental GEX ranking','<p id="gamma-rank">Checking eligible US setups…</p><p class="hint">Compares scores after entry filters. Gamma can fade or reinforce the last move. The primary scanner and tickets keep the original scores. This variation is unvalidated. <a href="https://algoxflow.com/api" target="_blank" rel="noreferrer">AlgoX Flow · CC BY 4.0</a></p>');
  if(r){
   out+=card('Coverage & data quality',line('Provider',r.source)+line('Last scan finished',when(r.completed_at_utc))+line('Requested / market open',r.requested_count+' / '+r.open_count)+line('Daily checked / unavailable',r.daily_checked+' / '+r.daily_unavailable)+line('Daily candidates / intraday checked',r.daily_candidates+' / '+r.intraday_checked)+line('Failed daily setup filters',Math.max(0,r.daily_checked-r.daily_candidates))+line('Qualified before top-20 cap',r.qualified_count)+line('Excluded',Object.entries(r.excluded||{}).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · ')||'None reported')+'<p class="hint">Your core watchlist plus the selected additional universe was scanned. The scanner does not cover the entire exchange. Market price, spreads, halts and earnings require separate checks.</p>');
  }
@@ -155,6 +187,7 @@ function renderScanner(){
  }
  out+=card('How to read a plan','<p><b>IN ENTRY ZONE:</b> the recent completed minute price is within the conditional range; independently check live bid/ask, execution and catalysts. <b>WAIT FOR TRIGGER:</b> below the range, not yet triggered. Prices above the range, breached stops, touched targets, stale observations and excessive risk are excluded. A projected 2R target is a risk scenario, not a price prediction. Target 2 is shown only if an additional observed level exists.</p><p class="hint">The scanner uses price/volume/relative strength, not an invented blend of AI opinions or GEX. Advanced Chronos, fundamentals, backtests and private options are available per ticker; they have not been validated as scanner ranking features. No automatic trading or profitability guarantee.</p>');
  el('view').innerHTML=out;
+ if(rows.length)rankWithOptions(rows,el('gamma-rank')).catch(()=>{});
  if(el('ticket-symbol'))el('ticket-symbol').onchange=e=>{s.planTicker=e.target.value;s.riskBudget='';s.cashBudget='';renderScanner();};
  for(const key of ['risk','cash'])if(el('ticket-'+key))el('ticket-'+key).oninput=e=>{s[key+'Budget']=e.target.value;const t=scannerTicket(rows.find(z=>z.ticker===s.planTicker));if(!t){renderScanner();return;}el('ticket-size').innerHTML=ticketSizeText(t,ticketShares(t,s.riskBudget,s.cashBudget));};
  document.querySelectorAll('[data-scan-plan]').forEach(b=>b.onclick=()=>{s.planTicker=b.dataset.scanPlan;s.riskBudget='';s.cashBudget='';renderScanner();if(el('ticket-symbol')?.scrollIntoView)el('ticket-symbol').scrollIntoView({block:'center',behavior:'smooth'});});
