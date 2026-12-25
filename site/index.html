@@ -29,6 +29,9 @@ footer{color:#718aa6;font-size:12px;padding:40px 0 70px}#view{min-height:360px}.
 <main class="wrap">
 <section class="hero"><div class="sub">One ticker · Every research module</div><h1>Your stock. The full picture.</h1><p>Enter any supported US or Canadian stock or ETF. Analyze requests current provider data and recalculates technicals and conditional forecasts for that ticker. Compare 1-hour, 4-hour, daily and weekly evidence, then review fundamentals, model tests and strategy research in one workspace.</p>
 <form class="searchbar" id="search"><input id="ticker" list="tickers" placeholder="NVDA, RY.TO, TSX:RY" autocomplete="off" maxlength="25" aria-label="Ticker symbol"><datalist id="tickers"></datalist><button id="analyze" type="submit">Analyze →</button></form>
+<div id="market-comparison"></div>
+<script defer src="./market-comparison.js"></script>
+
 <details id="personal-access" hidden style="margin-top:12px"><summary>Optional private brokerage / options settings</summary><label>KRATOS private access token <input id="access-token" type="password" autocomplete="off" aria-label="Personal research access token"></label><span class="hint"> Only for protected account data; never enter a market-data provider API key here.</span></details><div class="chips"><button id="open-scanner" class="btn" type="button">Open live trade scanner →</button><span class="hint">Top 20 qualifying setups · no key required for the public scanner</span></div>
 <label class="hint"><input id="archive-mode" type="checkbox"> Historical archive only (off = current on-demand analysis)</label>
 <div id="connection" class="hint" style="margin-top:10px"></div><div id="chips" class="chips"></div></section>
