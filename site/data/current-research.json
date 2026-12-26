@@ -3,10 +3,10 @@
     "NVDA": {
       "symbol": "NVDA",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:43:21.367295+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:31:47.880279+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "de6917c0cef03efe2e76d556848477438474573e0ed8c283021aea4d3e5727a4",
-      "calculated_at_utc": "2026-12-25T02:43:24.572206+00:00",
+      "calculated_at_utc": "2026-12-26T02:31:52.530690+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -7384,10 +7384,10 @@
     "GOOG": {
       "symbol": "GOOG",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:43:31.164183+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:31:59.860732+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "ba06aec0f46c62af35228fbda41e51a8a959bdff713cb9ffb439ffceaad143b9",
-      "calculated_at_utc": "2026-12-25T02:43:33.100758+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:02.494529+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -14765,10 +14765,10 @@
     "RY.TO": {
       "symbol": "RY.TO",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:43:34.729790+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:03.787121+00:00",
       "data_last_session": "2026-12-24",
-      "input_sha256": "f72d72de461bf4b917cfe407c22990eeebf5c201b7518ccbfa6f0eac58cde903",
-      "calculated_at_utc": "2026-12-25T02:43:37.353333+00:00",
+      "input_sha256": "124949d5948b3c2f6639d6f9a8d5f4c317915578d50fd98b41800704a1b2d89e",
+      "calculated_at_utc": "2026-12-26T02:32:07.663201+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -22156,10 +22156,10 @@
     "AAPL": {
       "symbol": "AAPL",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:43:38.668109+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:08.833911+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "597fba1dbda3d71bb54d8546620beb08ce33fbec6fc6965bc1af4bbba92e3f63",
-      "calculated_at_utc": "2026-12-25T02:43:40.473063+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:11.479384+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -29537,10 +29537,10 @@
     "MSFT": {
       "symbol": "MSFT",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:43:41.883199+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:12.621357+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "309754e3674407c55b5903cae371e05f5ac4db24ec6f6c221c1720871d7e57ee",
-      "calculated_at_utc": "2026-12-25T02:43:43.689088+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:15.263775+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -36918,10 +36918,10 @@
     "AMZN": {
       "symbol": "AMZN",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:43:44.972304+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:16.405602+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "22e1a23a82936847ad4b480e7162299807e37dd85aa5570d1e43a19564ae76dd",
-      "calculated_at_utc": "2026-12-25T02:43:46.732483+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:19.038546+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -44299,10 +44299,10 @@
     "META": {
       "symbol": "META",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:43:48.216225+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:20.172809+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "febf8519ad499b31235954207d6b65ecb3d43153267e3cb5bc341b07478d78fc",
-      "calculated_at_utc": "2026-12-25T02:43:49.982528+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:22.797061+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -51680,10 +51680,10 @@
     "AVGO": {
       "symbol": "AVGO",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:43:51.349766+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:23.886698+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "527ea8e0d0bc3fb9ed1ddd60aa482160eca1013d6799ccf4f63acd1158f3acc5",
-      "calculated_at_utc": "2026-12-25T02:43:53.104828+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:26.551815+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -59061,10 +59061,10 @@
     "AMD": {
       "symbol": "AMD",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:43:54.657563+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:27.820467+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "d4b3cfa5a433191bed4dbf0af2dbd5eda23292ec03502ec46362acc9426c5cf3",
-      "calculated_at_utc": "2026-12-25T02:43:56.420618+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:30.698600+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -66442,10 +66442,10 @@
     "MU": {
       "symbol": "MU",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:43:57.792093+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:31.818699+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "1336f8d850a43d9c1e8b62e72abb5a77373e889ffc27965f85604493d16e323f",
-      "calculated_at_utc": "2026-12-25T02:43:59.607164+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:34.488094+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -73823,10 +73823,10 @@
     "AMAT": {
       "symbol": "AMAT",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:44:00.944344+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:35.629637+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "2a868960a6ed38cc0ef2a02541ba03480f5a1b368408d0220fe2c78c1e297e84",
-      "calculated_at_utc": "2026-12-25T02:44:02.744733+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:38.284467+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -81204,10 +81204,10 @@
     "LRCX": {
       "symbol": "LRCX",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:44:04.076834+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:39.374185+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "14dd7c5e1bf9014f0259d0cdf71edfac6e945b784484e61584c527b325e3577d",
-      "calculated_at_utc": "2026-12-25T02:44:05.914244+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:42.055565+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -88585,10 +88585,10 @@
     "IREN": {
       "symbol": "IREN",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:44:07.191156+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:43.203627+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "d2c50da29d1f3bbe9431d1d85eb208d17fe3218c2b0923f56ab362ca768f4b5d",
-      "calculated_at_utc": "2026-12-25T02:44:08.937673+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:45.841720+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
@@ -95966,10 +95966,10 @@
     "CIFR": {
       "symbol": "CIFR",
       "source": "Yahoo Finance (unofficial yfinance feed)",
-      "source_retrieved_at_utc": "2026-12-25T02:44:10.306863+00:00",
+      "source_retrieved_at_utc": "2026-12-26T02:32:46.895606+00:00",
       "data_last_session": "2026-12-24",
       "input_sha256": "d62e809d5ae2889d52ef9e5c99ea31e3d36809134d6dcc5540be835e0d1a0045",
-      "calculated_at_utc": "2026-12-25T02:44:12.036994+00:00",
+      "calculated_at_utc": "2026-12-26T02:32:49.488286+00:00",
       "engines": {
         "vectorbt": {
           "status": "operational_historical",
