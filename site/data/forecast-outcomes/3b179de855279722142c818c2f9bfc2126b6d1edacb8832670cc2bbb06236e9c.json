@@ -1,0 +1,16 @@
+{
+  "symbol": "GOOG",
+  "forecast_recorded_at_utc": "2026-12-29T04:21:23.866804+00:00",
+  "reference_session": "2026-12-28",
+  "outcome_session": "2026-12-29",
+  "predicted_return": 0.0009194380225949157,
+  "actual_close_return": -0.014032788453898548,
+  "absolute_error": 0.014952226476493463,
+  "no_change_absolute_error": 0.014032788453898548,
+  "direction_correct": false,
+  "evaluated_at_utc": "2026-12-30T02:55:36.858953+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "3b179de855279722142c818c2f9bfc2126b6d1edacb8832670cc2bbb06236e9c",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-30T02:55:34.154868+00:00"
+}
