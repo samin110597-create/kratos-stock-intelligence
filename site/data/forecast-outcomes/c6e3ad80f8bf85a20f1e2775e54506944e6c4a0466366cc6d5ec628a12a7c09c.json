@@ -1,0 +1,16 @@
+{
+  "symbol": "NVDA",
+  "forecast_recorded_at_utc": "2026-12-30T02:55:26.623296+00:00",
+  "reference_session": "2026-12-29",
+  "outcome_session": "2026-12-30",
+  "predicted_return": 0.0025954476568732453,
+  "actual_close_return": -0.02455215492413676,
+  "absolute_error": 0.027147602581010004,
+  "no_change_absolute_error": 0.02455215492413676,
+  "direction_correct": false,
+  "evaluated_at_utc": "2026-12-31T02:56:16.240842+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "c6e3ad80f8bf85a20f1e2775e54506944e6c4a0466366cc6d5ec628a12a7c09c",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2026-12-31T02:56:13.449371+00:00"
+}
