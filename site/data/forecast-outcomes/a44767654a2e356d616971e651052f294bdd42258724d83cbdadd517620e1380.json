@@ -1,0 +1,16 @@
+{
+  "symbol": "MU",
+  "forecast_recorded_at_utc": "2026-12-31T02:56:50.151940+00:00",
+  "reference_session": "2026-12-30",
+  "outcome_session": "2026-12-31",
+  "predicted_return": 0.00499706046616835,
+  "actual_close_return": -0.026051877874435858,
+  "absolute_error": 0.03104893834060421,
+  "no_change_absolute_error": 0.026051877874435858,
+  "direction_correct": false,
+  "evaluated_at_utc": "2027-01-01T03:02:25.219531+00:00",
+  "meaning": "Endpoint forecast error, not executable trading profit. Vendor history may be revised.",
+  "forecast_record_id": "a44767654a2e356d616971e651052f294bdd42258724d83cbdadd517620e1380",
+  "outcome_source": "Yahoo Finance (unofficial yfinance feed)",
+  "outcome_source_retrieved_at_utc": "2027-01-01T03:02:22.990536+00:00"
+}
